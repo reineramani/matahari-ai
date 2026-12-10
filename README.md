@@ -9,8 +9,9 @@ Prinsip usulan perbaikan: kalimat **efektif, mengalir, dan tidak redundan**, den
 tetap sama. Kalimat pasif tanpa pelaku dibiarkan pasif; konversi ke aktif hanya bila
 pelakunya disebut ("oleh ..."). Perilaku lama (selalu aktif) dapat dipilih di Pengaturan.
 
-Tombol **Poles Konteks via AI** memakai Google Gemini dengan kunci API milik pengguna,
-yang diisi di Pengaturan dan hanya disimpan di localStorage peramban. Jangan menaruh
-kunci API di repositori.
+Tombol **Poles Konteks via AI** memakai Google Gemini melalui proxy Cloudflare Worker
+yang menyimpan kunci API sebagai secret (lihat [worker/README.md](worker/README.md)),
+sehingga aktif tanpa mengisi Pengaturan. Pengguna tetap dapat memakai kunci pribadi di
+Pengaturan (hanya disimpan di localStorage). Jangan menaruh kunci API di repositori.
 
 Uji regresi usulan kalimat: `node tests/regresi-kalimat.js` (butuh Playwright).

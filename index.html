@@ -740,16 +740,20 @@
         <!-- Kunci API Gemini -->
         <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/60 space-y-2">
           <div class="text-xs font-semibold text-slate-800">Poles Konteks via AI (Google Gemini)</div>
-          <p class="text-[11px] text-slate-600">Isi kunci API Gemini milik Anda agar tombol <em>"Poles Konteks via AI"</em> dapat dipakai. Kunci hanya disimpan di peramban ini (localStorage) dan dikirim langsung ke Google, tidak ke server lain. Kunci gratis dapat dibuat di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="underline text-amber-800">Google AI Studio</a>.</p>
+          <p class="text-[11px] text-slate-600">Tombol <em>"Poles Konteks via AI"</em> aktif otomatis melalui proxy Matahari AI, tanpa perlu mengisi apa pun di sini. Kolom di bawah bersifat opsional: isi kunci API pribadi bila ingin memakai kuota sendiri (kunci hanya disimpan di peramban ini dan dikirim langsung ke Google), atau URL proxy lain. Kunci gratis dapat dibuat di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="underline text-amber-800">Google AI Studio</a>.</p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div class="sm:col-span-2">
-              <label for="set-gemini-key" class="block text-[11px] font-semibold text-slate-700 mb-1">Kunci API</label>
+              <label for="set-gemini-key" class="block text-[11px] font-semibold text-slate-700 mb-1">Kunci API pribadi (opsional)</label>
               <input id="set-gemini-key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono focus:border-slate-700 focus:outline-none" />
             </div>
             <div>
               <label for="set-gemini-model" class="block text-[11px] font-semibold text-slate-700 mb-1">Model</label>
               <input id="set-gemini-model" type="text" spellcheck="false" placeholder="gemini-3.8-flash" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono focus:border-slate-700 focus:outline-none" />
             </div>
+          </div>
+          <div>
+            <label for="set-ai-proxy" class="block text-[11px] font-semibold text-slate-700 mb-1">URL proxy AI (opsional)</label>
+            <input id="set-ai-proxy" type="url" spellcheck="false" placeholder="Kosongkan untuk memakai proxy bawaan" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono focus:border-slate-700 focus:outline-none" />
           </div>
           <label class="flex items-center gap-2 cursor-pointer">
             <input id="set-gemini-show" type="checkbox" onchange="document.getElementById('set-gemini-key').type = this.checked ? 'text' : 'password'" class="rounded border-slate-400 text-slate-900" />
@@ -890,6 +894,10 @@
 
     const SUBJECT_CHOICES = ['Kami', 'Tim', 'Unit Kerja', 'Seksi Terkait', 'Direktorat', 'Petugas'];
 
+    // URL Cloudflare Worker yang menyimpan kunci Gemini sebagai secret (lihat worker/README.md).
+    // Bila terisi, "Poles Konteks via AI" langsung aktif tanpa perlu mengisi Pengaturan.
+    const MATAHARI_AI_PROXY_URL = '';
+
     const DEFAULT_SETTINGS = {
       ndRefStyle: 'di atas',
       allowDiatas: false,
@@ -898,6 +906,7 @@
       passiveMode: 'aman',
       geminiApiKey: '',
       geminiModel: 'gemini-3.8-flash',
+      aiProxyUrl: '',
       maxWordsND: 24,
       maxWordsSlide: 16,
       maxBoldPct: 15,
@@ -4701,8 +4710,13 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       workspaceState.aiLoadingCardId = cardId;
       renderFindingsList(currentSentenceCards);
 
-      const model = encodeURIComponent((appSettings.geminiModel || DEFAULT_SETTINGS.geminiModel).trim());
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent${apiKey ? '' : '?key='}`;
+      const modelId = (appSettings.geminiModel || DEFAULT_SETTINGS.geminiModel).trim();
+      const proxyUrl = (appSettings.aiProxyUrl || MATAHARI_AI_PROXY_URL || '').trim();
+      // Urutan: kunci pribadi -> proxy Matahari AI (kunci tersimpan di Worker) -> kunci kosong (Gemini Canvas).
+      const route = apiKey ? 'key' : (proxyUrl ? 'proxy' : 'canvas');
+      const apiUrl = route === 'proxy'
+        ? proxyUrl
+        : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent${route === 'canvas' ? '?key=' : ''}`;
       const passiveRule = isPassiveForceMode()
         ? `Ubah verba pasif "di-" menjadi aktif "meN-"; bila pelaku tidak disebut, gunakan subjek "${card.chosenSubject}".`
         : `Kalimat pasif BOLEH dipertahankan bila pelakunya tidak disebut atau tidak penting. Ubah ke aktif hanya bila pelaku disebut (mis. "oleh petugas") dan maknanya tetap sama. Jangan menambahkan subjek baru yang tidak ada di kalimat asli.`;
@@ -4721,6 +4735,7 @@ Balas HANYA dengan kalimat hasil perbaikan, tanpa tanda kutip dan tanpa penjelas
         contents: [{ role: 'user', parts: [{ text: `Perbaiki kalimat naskah dinas berikut:\n${card.originalText}` }] }],
         systemInstruction: { parts: [{ text: systemPrompt }] }
       };
+      if (route === 'proxy') payload.model = modelId;
 
       let aiResult = null;
       let failReason = '';
@@ -4761,9 +4776,11 @@ Balas HANYA dengan kalimat hasil perbaikan, tanpa tanda kutip dan tanpa penjelas
         showToast('Kalimat berhasil dipoles secara kontekstual oleh Matahari AI.');
       } else {
         renderFindingsList(currentSentenceCards);
-        showToast(apiKey
+        showToast(route === 'key'
           ? `Poles AI gagal (${failReason || 'tidak diketahui'}). Usulan lokal tetap ditampilkan; periksa kunci API dan nama model di Pengaturan.`
-          : 'Poles AI belum tersedia di lokasi ini. Isi kunci API Gemini di Pengaturan; usulan lokal tetap ditampilkan.');
+          : route === 'proxy'
+            ? `Poles AI melalui proxy gagal (${failReason || 'tidak diketahui'}). Usulan lokal tetap ditampilkan.`
+            : 'Poles AI belum tersedia di lokasi ini. Isi kunci API Gemini di Pengaturan; usulan lokal tetap ditampilkan.');
       }
     }
 
@@ -5224,6 +5241,7 @@ Balas HANYA dengan kalimat hasil perbaikan, tanpa tanda kutip dan tanpa penjelas
       document.getElementById('set-gemini-key').type = 'password';
       document.getElementById('set-gemini-show').checked = false;
       document.getElementById('set-gemini-model').value = appSettings.geminiModel || DEFAULT_SETTINGS.geminiModel;
+      document.getElementById('set-ai-proxy').value = appSettings.aiProxyUrl || '';
       document.querySelectorAll('input[name="passiveMode"]').forEach(r => {
         r.checked = (r.value === (appSettings.passiveMode || 'aman'));
       });
@@ -5288,6 +5306,7 @@ Balas HANYA dengan kalimat hasil perbaikan, tanpa tanda kutip dan tanpa penjelas
       const selectedPassive = document.querySelector('input[name="passiveMode"]:checked');
       appSettings.passiveMode = selectedPassive ? selectedPassive.value : 'aman';
       appSettings.geminiApiKey = document.getElementById('set-gemini-key').value.trim();
+      appSettings.aiProxyUrl = document.getElementById('set-ai-proxy').value.trim();
       appSettings.geminiModel = (document.getElementById('set-gemini-model').value.trim() || DEFAULT_SETTINGS.geminiModel).replace(/^models\//, '');
       appSettings.maxWordsND = Math.max(12, parseInt(document.getElementById('set-max-words-nd').value, 10) || 24);
       appSettings.maxWordsSlide = Math.max(6, parseInt(document.getElementById('set-max-words-slide').value, 10) || 16);

@@ -1,0 +1,7 @@
+# Konfigurasi opsional bila memasang lewat CLI: `npx wrangler deploy` dari folder ini.
+name = "matahari-ai-gemini"
+main = "gemini-proxy.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://reineramani.github.io"

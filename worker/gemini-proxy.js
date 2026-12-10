@@ -41,6 +41,10 @@ export default {
     if (request.method === 'OPTIONS') {
       return originOk ? new Response(null, { status: 204, headers: corsHeaders(origin) }) : new Response(null, { status: 403 });
     }
+    if (request.method === 'GET') {
+      // Cek kesehatan: buka URL Worker di peramban untuk memastikan Worker hidup dan secret terisi.
+      return json(200, { status: 'aktif', layanan: 'Proxy Gemini Matahari AI', kunciTerpasang: !!env.GEMINI_API_KEY });
+    }
     if (request.method !== 'POST') return json(405, { error: { message: 'Gunakan POST.' } }, originOk ? origin : '');
     if (!originOk) return json(403, { error: { message: `Asal ${origin || '(kosong)'} tidak diizinkan memakai proxy ini.` } });
     if (!env.GEMINI_API_KEY) return json(500, { error: { message: 'Secret GEMINI_API_KEY belum diisi di Worker.' } }, origin);

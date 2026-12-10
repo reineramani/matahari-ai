@@ -4694,18 +4694,15 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       const card = currentSentenceCards.find(c => c.cardId === cardId);
       if (!card) return;
 
+      // Tanpa kunci di Pengaturan, permintaan tetap dicoba dengan kunci kosong: lingkungan seperti
+      // Gemini Canvas menyuntikkan kunci secara otomatis. Di hosting biasa permintaan ini akan ditolak.
       const apiKey = (appSettings.geminiApiKey || '').trim();
-      if (!apiKey) {
-        showToast('Isi kunci API Gemini di Pengaturan agar "Poles Konteks via AI" dapat dipakai.');
-        openSettingsModal();
-        return;
-      }
 
       workspaceState.aiLoadingCardId = cardId;
       renderFindingsList(currentSentenceCards);
 
       const model = encodeURIComponent((appSettings.geminiModel || DEFAULT_SETTINGS.geminiModel).trim());
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent${apiKey ? '' : '?key='}`;
       const passiveRule = isPassiveForceMode()
         ? `Ubah verba pasif "di-" menjadi aktif "meN-"; bila pelaku tidak disebut, gunakan subjek "${card.chosenSubject}".`
         : `Kalimat pasif BOLEH dipertahankan bila pelakunya tidak disebut atau tidak penting. Ubah ke aktif hanya bila pelaku disebut (mis. "oleh petugas") dan maknanya tetap sama. Jangan menambahkan subjek baru yang tidak ada di kalimat asli.`;
@@ -4732,7 +4729,7 @@ Balas HANYA dengan kalimat hasil perbaikan, tanpa tanda kutip dan tanpa penjelas
         try {
           const resp = await fetch(apiUrl, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+            headers: apiKey ? { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey } : { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
           if (resp.ok) {
@@ -4764,7 +4761,9 @@ Balas HANYA dengan kalimat hasil perbaikan, tanpa tanda kutip dan tanpa penjelas
         showToast('Kalimat berhasil dipoles secara kontekstual oleh Matahari AI.');
       } else {
         renderFindingsList(currentSentenceCards);
-        showToast(`Poles AI gagal (${failReason || 'tidak diketahui'}). Usulan lokal tetap ditampilkan; periksa kunci API dan nama model di Pengaturan.`);
+        showToast(apiKey
+          ? `Poles AI gagal (${failReason || 'tidak diketahui'}). Usulan lokal tetap ditampilkan; periksa kunci API dan nama model di Pengaturan.`
+          : 'Poles AI belum tersedia di lokasi ini. Isi kunci API Gemini di Pengaturan; usulan lokal tetap ditampilkan.');
       }
     }
 

@@ -24,7 +24,14 @@ const CASES = [
     sama: 'Tim Teknis Kantor Wilayah DJP Jakarta Selatan telah melaksanakan evaluasi kepatuhan wajib pajak.'
   },
   {
-    nama: 'Anak kalimat Agar + redundansi + nominalisasi',
+    nama: 'Anak kalimat Agar + redundansi + nominalisasi (pasif tanpa pelaku tetap pasif)',
+    input: 'Agar supaya laporan disusun tepat waktu, para pegawai-pegawai melakukan pemeriksaan terhadap dokumen.',
+    mode: 'spok',
+    sama: 'Agar laporan disusun tepat waktu, para pegawai memeriksa dokumen.'
+  },
+  {
+    nama: 'Mode "selalu aktif": anak kalimat Agar ikut diaktifkan',
+    passiveMode: 'selalu',
     input: 'Agar supaya laporan disusun tepat waktu, para pegawai-pegawai melakukan pemeriksaan terhadap dokumen.',
     mode: 'spok',
     sama: 'Agar kami menyusun laporan tepat waktu, para pegawai memeriksa dokumen.'
@@ -41,10 +48,33 @@ const CASES = [
     sama: 'Data tersebut sangat penting bagi seluruh wajib pajak di Indonesia.'
   },
   {
-    nama: 'Sehubungan dengan + pasif -nya tidak mengarang pelaku',
+    nama: 'Sehubungan dengan + pasif -nya: pasif tanpa pelaku dipertahankan',
+    input: 'Sehubungan dengan telah dilaksanakannya sosialisasi modul pelaporan baru, laporan hasil pemantauan wilayah disampaikan kepada Direktur paling lambat hari Jumat.',
+    sama: 'Setelah pelaksanaan sosialisasi modul pelaporan baru, laporan hasil pemantauan wilayah disampaikan kepada Direktur paling lambat hari Jumat.',
+    tidakBolehAda: ['Setelah kami melaksanakan', 'kami menyampaikan']
+  },
+  {
+    nama: 'Mode "selalu aktif": Sehubungan dengan + pasif -nya',
+    passiveMode: 'selalu',
     input: 'Sehubungan dengan telah dilaksanakannya sosialisasi modul pelaporan baru, laporan hasil pemantauan wilayah disampaikan kepada Direktur paling lambat hari Jumat.',
     harusAda: ['Setelah pelaksanaan sosialisasi modul pelaporan baru', 'menyampaikan laporan hasil pemantauan wilayah kepada Direktur'],
     tidakBolehAda: ['Setelah kami melaksanakan']
+  },
+  {
+    nama: 'Pasif tanpa pelaku yang sudah efektif tidak diubah',
+    input: 'Rapat koordinasi akan diselenggarakan pada hari Senin di Ruang Rapat Lantai 5.',
+    sama: 'Rapat koordinasi akan diselenggarakan pada hari Senin di Ruang Rapat Lantai 5.',
+    tidakBolehAda: ['Kami']
+  },
+  {
+    nama: 'Nominalisasi pasif dipadatkan, tetap pasif dan mengalir',
+    input: 'Perlu dilakukan pemeriksaan terhadap dokumen pendukung sebelum pencairan dana.',
+    sama: 'Dokumen pendukung perlu diperiksa sebelum pencairan dana.'
+  },
+  {
+    nama: '"Oleh karena itu" bukan pelaku',
+    input: 'Oleh karena itu, laporan disusun ulang.',
+    sama: 'Oleh karena itu, laporan disusun ulang.'
   },
   {
     nama: 'Rujukan ND + "disampaikan bahwa" (contoh naskah)',
@@ -53,7 +83,14 @@ const CASES = [
     sama: 'Menunjuk Nota Dinas Direktur Peraturan Perpajakan Nomor ND-12/PJ.113/2026 perihal tersebut di atas dan memperhatikan perkembangan transaksi triwulan pertama, kami menyampaikan bahwa Tim Teknis telah melaksanakan evaluasi kepatuhan wajib pajak.'
   },
   {
-    nama: 'Nama diri bukan predikat',
+    nama: 'Nama diri bukan predikat (pasif tanpa pelaku dipertahankan)',
+    input: 'Laporan tersebut disampaikan kepada Menteri Keuangan.',
+    sama: 'Laporan tersebut disampaikan kepada Menteri Keuangan.',
+    tidakBolehAda: ['P: Menteri']
+  },
+  {
+    nama: 'Mode "selalu aktif": nama diri bukan predikat',
+    passiveMode: 'selalu',
     input: 'Laporan tersebut disampaikan kepada Menteri Keuangan.',
     mode: 'spok',
     tidakBolehAda: ['P: Menteri']
@@ -69,6 +106,7 @@ const CASES = [
   await page.goto('file://' + path.resolve(__dirname, '..', 'index.html'));
 
   const results = await page.evaluate((cases) => cases.map(c => {
+    appSettings.passiveMode = c.passiveMode || 'aman';
     const r = buildUnifiedActiveSentence(c.input, 'Kami');
     const spokTxt = r.spok ? `S: ${r.spok.S} P: ${r.spok.P}` : '';
     const out = r.rewritten;

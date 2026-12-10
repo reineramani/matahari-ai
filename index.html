@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
-    tailwind.config = {
+    if (window.tailwind) tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
@@ -200,7 +200,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto no-scrollbar">
         <button id="tab-naskah" onclick="switchMode('naskah')" class="mode-tab px-4 sm:px-6 py-3 text-xs sm:text-sm font-semibold border-b-2 border-amber-400 text-white flex items-center gap-2 whitespace-nowrap transition">
           <span>1. Naskah Dinas (Nota Dinas &amp; Laporan)</span>
-          <span class="px-2 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Unggah .DOCX • Margin • Numbering • Tata Bahasa</span>
+          <span class="px-2 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Unggah .DOCX • Numbering • Tata Bahasa</span>
         </button>
         <button id="tab-paparan" onclick="switchMode('paparan')" class="mode-tab px-4 sm:px-6 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap transition">
           <span>2. Paparan (Slide .pptx)</span>
@@ -294,7 +294,7 @@
                 <span id="docx-active-filename" class="hidden px-2 py-0.5 text-[10px] font-semibold rounded bg-slate-900 text-amber-300"></span>
               </div>
               <p class="text-xs text-slate-500 mt-0.5">
-                Seret &amp; lepas file <code>.docx</code> ke sini atau klik pilih file. Matahari AI otomatis mengekstrak teks sekaligus mengaudit <strong>Ukuran Kertas, Margin (cm), Bullets &amp; Numbering, serta Indentasi</strong>.
+                Seret &amp; lepas file <code>.docx</code> ke sini atau klik pilih file. Matahari AI otomatis mengekstrak teks sekaligus mengaudit <strong>Ukuran Kertas, Bullets &amp; Numbering, serta Indentasi</strong>.
               </p>
             </div>
           </div>
@@ -359,7 +359,7 @@
           <div class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
             <div>
-              <h3 class="text-sm font-semibold">Audit Tata Letak, Margin, Bullets &amp; Numbering Dokumen (.docx)</h3>
+              <h3 class="text-sm font-semibold">Audit Tata Letak, Bullets &amp; Numbering Dokumen (.docx)</h3>
               <p id="docx-audit-subtitle" class="text-[11px] text-slate-300">Pemeriksaan struktur XML internal dokumen Word</p>
             </div>
           </div>
@@ -374,70 +374,28 @@
         </div>
 
         <div id="docx-audit-body" class="p-4 sm:p-5 space-y-5">
-          <!-- Baris Konfigurasi Preset Standar Margin TND -->
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col lg:flex-row lg:items-end justify-between gap-3">
-            <div class="space-y-1">
-              <label for="margin-preset-select" class="block text-xs font-semibold text-slate-800">Acuan Standar Margin Tata Naskah Dinas (Toleransi ±<span id="lbl-tol-cm">0.15</span> cm):</label>
-              <select id="margin-preset-select" onchange="handleMarginPresetChange()" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:border-slate-700 focus:outline-none">
-                <option value="instansi">Preset Standar TND Instansi (Atas 3,0 • Bawah 2,5 • Kiri 3,0 • Kanan 2,0 cm)</option>
-                <option value="kemenkeu">Preset TND Kemenkeu (Atas 2,54 • Bawah 2,54 • Kiri 3,0 • Kanan 2,0 cm)</option>
-                <option value="custom">Kustom Ukuran Margin (cm)</option>
-              </select>
-            </div>
-
-            <!-- Input Angka Target Margin (cm) -->
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              <div>
-                <label class="block text-[10px] font-semibold text-slate-500 uppercase">Atas (cm)</label>
-                <input id="target-m-top" type="number" step="0.05" min="0.5" max="8" onchange="handleCustomMarginInput()" class="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold text-slate-500 uppercase">Bawah (cm)</label>
-                <input id="target-m-bottom" type="number" step="0.05" min="0.5" max="8" onchange="handleCustomMarginInput()" class="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold text-slate-500 uppercase">Kiri (cm)</label>
-                <input id="target-m-left" type="number" step="0.05" min="0.5" max="8" onchange="handleCustomMarginInput()" class="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold text-slate-500 uppercase">Kanan (cm)</label>
-                <input id="target-m-right" type="number" step="0.05" min="0.5" max="8" onchange="handleCustomMarginInput()" class="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold text-slate-500 uppercase">Toleransi</label>
-                <input id="target-m-tol" type="number" step="0.05" min="0.05" max="1" value="0.15" onchange="reEvaluateActiveDocxLayout()" class="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Grid Visual Halaman & Ringkasan 4 Pilar Tata Letak -->
+          <!-- Grid Visual Halaman & Ringkasan Pilar Tata Letak -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <!-- Visualisasi Halaman Kertas & Margin Aktual -->
+            <!-- Visualisasi Halaman Kertas -->
             <div class="lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col items-center">
-              <div class="text-xs font-semibold text-slate-800 mb-2">Diagram Visual Kertas &amp; Margin Aktual</div>
+              <div class="text-xs font-semibold text-slate-800 mb-2">Diagram Visual Ukuran Kertas</div>
               <!-- Visual Lembar Kertas -->
               <div class="relative w-48 h-64 bg-white border-2 border-slate-400 rounded shadow-sm flex flex-col items-center justify-between p-2 select-none">
-                <!-- Margin Atas -->
-                <div id="vis-m-top" class="text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-800">— cm</div>
-                <!-- Tengah: Kiri - Area Teks - Kanan -->
+                <!-- Area Kertas -->
                 <div class="w-full flex-1 flex items-center justify-between my-1 gap-1">
-                  <div id="vis-m-left" class="text-[10px] font-mono font-semibold px-1 py-0.5 rounded bg-slate-100 text-slate-800 whitespace-nowrap">—</div>
                   <div class="flex-1 h-full border border-dashed border-amber-500/70 bg-amber-50/30 rounded flex flex-col items-center justify-center p-2 text-center">
                     <span id="vis-paper-name" class="text-xs font-bold text-slate-800">A4</span>
                     <span id="vis-paper-dim" class="text-[10px] text-slate-500 font-mono">21.0 × 29.7 cm</span>
                     <span id="vis-paper-orient" class="mt-1 px-1.5 py-0.5 text-[9px] rounded bg-slate-200 text-slate-700">Portrait</span>
                   </div>
-                  <div id="vis-m-right" class="text-[10px] font-mono font-semibold px-1 py-0.5 rounded bg-slate-100 text-slate-800 whitespace-nowrap">—</div>
                 </div>
-                <!-- Margin Bawah -->
-                <div id="vis-m-bottom" class="text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-800">— cm</div>
               </div>
               <div id="vis-section-note" class="text-[11px] text-slate-500 mt-2.5 text-center"></div>
             </div>
 
-            <!-- Kartu Ringkasan 4 Pemeriksaan Format (.docx) -->
+            <!-- Kartu Ringkasan Pemeriksaan Format (.docx) -->
             <div class="lg:col-span-8 space-y-3">
-              <div id="docx-summary-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+              <div id="docx-summary-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
 
               <!-- Daftar Rincian Temuan Paragraf demi Paragraf + Usulan Perbaikan -->
               <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
@@ -858,14 +816,17 @@
         <button onclick="closeRulesReferenceModal()" class="text-slate-300 hover:text-white">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-2.5 text-xs text-slate-700 leading-relaxed">
-        <div class="p-3 rounded-lg bg-amber-50/70 border border-amber-200"><strong>Audit Format Dokumen (.docx):</strong> Memeriksa ukuran kertas A4/F4, batas Margin (Atas, Bawah, Kiri, Kanan dalam cm), mendeteksi penomoran manual (bukan Multilevel List otomatis), ketidakkonsistenan indentasi daftar (<em>left &amp; hanging indent</em>), hierarki penomoran TND (<code>1. &rarr; a. &rarr; 1) &rarr; a) &rarr; (1)</code>), serta perataan paragraf <em>Justify</em>.</div>
-        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><strong>Kalimat Redundan, Typo KBBI, &amp; Imbuhan (-nya / -pun):</strong> Memberikan Usulan Perbaikan konkret untuk pemborosan kata (<em>agar supaya, dalam rangka untuk, terdiri dari</em>), salah ketik/tidak baku KBBI (<em>sekedar, analisa, resiko, merubah, diatas</em>), serta memangkas akhiran <em>-nya</em> dan partikel <em>-pun / pun</em> agar kalimat lugas.</div>
+        <div class="p-3 rounded-lg bg-amber-50/70 border border-amber-200"><strong>Audit Format Dokumen (.docx):</strong> Memeriksa ukuran kertas A4/F4, mendeteksi penomoran manual (bukan Multilevel List otomatis), ketidakkonsistenan indentasi daftar (<em>left &amp; hanging indent</em>), hierarki penomoran TND (<code>1. &rarr; a. &rarr; 1) &rarr; a) &rarr; (1)</code>), serta perataan paragraf <em>Justify</em>.</div>
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><strong>Kalimat Redundan &amp; Kalimat Efektif:</strong> Pleonasme (<em>agar supaya, adalah merupakan, sangat … sekali, para … -…</em>), konjungsi ganda (<em>meskipun … tetapi, karena … maka</em>), preposisi mubazir setelah verba transitif (<em>membahas tentang</em>), serta nominalisasi bertele-tele (<em>melakukan pemeriksaan → memeriksa, memberikan dukungan → mendukung, mempunyai tugas → bertugas</em>). Setiap usulan menampilkan alasan dan rujukannya.</div>
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><strong>Kata Baku (KBBI V) &amp; Ejaan (PUEBI):</strong> ±3.000 bentuk tidak baku yang dicatat KBBI V (<em>praktek → praktik, resiko → risiko</em>), ±4.800 bentuk peluluhan KTSP yang keliru (<em>mensosialisasikan → menyosialisasikan, mempengaruhi → memengaruhi</em>), kata depan <em>di/ke</em> (PUEBI II.F), partikel <em>pun/per</em> (II.G), bentuk terikat (<em>non aktif → nonaktif</em>, II.B.2), gabungan kata (<em>kerjasama → kerja sama, ditindak lanjuti → ditindaklanjuti</em>, II.D), dan penulisan <em>Rp</em>, persen, serta <em>pukul</em> (II.I).</div>
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><strong>Imbuhan -nya / -pun (Arahan Pimpinan):</strong> Akhiran <em>-nya</em> dan partikel <em>pun</em> diganti padanan yang setara maknanya (<em>selambat-lambatnya → paling lambat, sebaiknya → perlu, kepadanya → kepada yang bersangkutan, Kami pun → Kami juga</em>).</div>
         <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><strong>1. Rujukan ND Sebelumnya:</strong> Cukup tulis <em>"ND-XX/PJ.113/2026 perihal tersebut di atas"</em> dengan mempertahankan nomor surat asli secara otomatis.</div>
         <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><strong>2. Hindari Kata Tanya &amp; Pengandaian:</strong> Hindari <em>apabila, bagaimana, apa, apakah, mengapa, kapan, siapa, di mana</em>.</div>
         <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><strong>3. Hindari Negasi &amp; Konjungsi Pertentangan:</strong> Hindari <em>tidak, bukan, jangan, dilarang, tanpa</em> serta <em>sedangkan, tetapi, namun, melainkan</em>; ganti dengan kalimat positif/deklaratif.</div>
         <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><strong>4. Larangan Kata "serta":</strong> Seluruh kata <em>"serta"</em> diusulkan diganti menjadi <em>"dan"</em>.</div>
         <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><strong>5. Anti-Copas Naskah Kajian:</strong> Draf ND kajian wajib memparafrase/mensintesis kalimat asli kajian.</div>
         <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><strong>6 &amp; 7. Paparan Presisi, Brankas Jaga-Jaga, Anti-Bold (&le;15%), &amp; Warna Netral:</strong> Materi tambahan disimpan di Brankas/Hidden Slide; hindari warna-warni mencolok.</div>
+        <div class="p-3 rounded-lg bg-sky-50 border border-sky-200"><strong>Sumber Rujukan:</strong> KBBI Edisi V dari dataset <a class="underline" href="https://github.com/baguskto/kbbi-api" target="_blank" rel="noopener">github.com/baguskto/kbbi-api</a> (hak cipta data pada Badan Pengembangan dan Pembinaan Bahasa; nonkomersial) dan PUEBI Daring <a class="underline" href="https://ivanlanin.github.io/puebi/" target="_blank" rel="noopener">ivanlanin.github.io/puebi</a> (<a class="underline" href="https://github.com/ivanlanin/puebi" target="_blank" rel="noopener">github.com/ivanlanin/puebi</a>). Kamus disimpan di <code>data/kamus-kbbi.js</code> sehingga pemeriksaan tetap berjalan tanpa internet.</div>
         <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><strong>8, 9 &amp; 10. Kalimat Aktif (me-), Bersubjek Jelas, Ringkas (&le;22 kata), &amp; Batas "tersebut":</strong> Konversi usulan verba pasif (<em>di-</em>) ke aktif (<em>me-</em>), cegah kehilangan Subjek akibat preposisi awal kalimat, dan batasi kata <em>"tersebut"</em> maks 1 kali per paragraf.</div>
       </div>
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
@@ -873,6 +834,10 @@
       </div>
     </div>
   </div>
+
+  <!-- Kamus KBBI V (bentuk tidak baku & peluluhan KTSP), dibangkitkan oleh tools/build_kamus.py.
+       Dimuat sebagai berkas JS lokal agar tetap berfungsi offline / dibuka langsung dari disk. -->
+  <script src="data/kamus-kbbi.js"></script>
 
   <!-- =========================================================================
        JAVASCRIPT UTAMA MATAHARI AI (MESIN RESTRUKTURISASI KALIMAT UTUH S-P-O-K)
@@ -885,11 +850,6 @@
     const STORAGE_KEY_VAULT = 'matahari_ai_vault_v3';
     const TWIPS_PER_CM = 566.9291;
 
-    const MARGIN_PRESETS = {
-      instansi: { top: 3.0, bottom: 2.5, left: 3.0, right: 2.0 },
-      kemenkeu: { top: 2.54, bottom: 2.54, left: 3.0, right: 2.0 }
-    };
-
     const SUBJECT_CHOICES = ['Kami', 'Tim', 'Unit Kerja', 'Seksi Terkait', 'Direktorat', 'Petugas'];
 
     const DEFAULT_SETTINGS = {
@@ -901,8 +861,6 @@
       maxWordsSlide: 16,
       maxBoldPct: 15,
       maxTersebutPerPara: 1,
-      marginPreset: 'instansi',
-      targetMargin: { top: 3.0, bottom: 2.5, left: 3.0, right: 2.0, tol: 0.15 },
       customBanned: [
         { phrase: 'sehubungan dengan hal tersebut', replacement: 'menindaklanjuti hal ini' }
       ]
@@ -938,10 +896,6 @@
         return {
           ...JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
           ...parsed,
-          targetMargin: {
-            ...DEFAULT_SETTINGS.targetMargin,
-            ...(parsed.targetMargin || {})
-          },
           customBanned: Array.isArray(parsed.customBanned) ? parsed.customBanned : DEFAULT_SETTINGS.customBanned
         };
       } catch (e) {
@@ -1116,7 +1070,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
     }
 
     /* =========================================================================
-       4. EKSTRAKTOR & AUDITOR DOKUMEN WORD (.DOCX): MARGIN, KERTAS, NUMBERING, INDENTASI
+       4. EKSTRAKTOR & AUDITOR DOKUMEN WORD (.DOCX): KERTAS, NUMBERING, INDENTASI
        ========================================================================= */
     function twipsToCm(twips) {
       if (twips === null || twips === undefined || isNaN(twips)) return 0;
@@ -1333,28 +1287,16 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       const sectNodes = findAllDescendants(docXml, 'sectPr');
       const sections = sectNodes.map((sect, idx) => {
         const pgSz = findFirstDescendant(sect, 'pgSz');
-        const pgMar = findFirstDescendant(sect, 'pgMar');
 
         const wTwips = pgSz && getXmlAttr(pgSz, 'w') ? parseInt(getXmlAttr(pgSz, 'w'), 10) : 11906;
         const hTwips = pgSz && getXmlAttr(pgSz, 'h') ? parseInt(getXmlAttr(pgSz, 'h'), 10) : 16838;
         const orient = (pgSz && getXmlAttr(pgSz, 'orient')) || (wTwips > hTwips ? 'landscape' : 'portrait');
 
-        const topTwips = pgMar && getXmlAttr(pgMar, 'top') ? parseInt(getXmlAttr(pgMar, 'top'), 10) : 1440;
-        const bottomTwips = pgMar && getXmlAttr(pgMar, 'bottom') ? parseInt(getXmlAttr(pgMar, 'bottom'), 10) : 1440;
-        const leftTwips = pgMar && getXmlAttr(pgMar, 'left') ? parseInt(getXmlAttr(pgMar, 'left'), 10) : 1701;
-        const rightTwips = pgMar && getXmlAttr(pgMar, 'right') ? parseInt(getXmlAttr(pgMar, 'right'), 10) : 1134;
-
         return {
           sectionIndex: idx + 1,
           widthCm: twipsToCm(wTwips),
           heightCm: twipsToCm(hTwips),
-          orient,
-          marginsCm: {
-            top: twipsToCm(topTwips),
-            bottom: twipsToCm(bottomTwips),
-            left: twipsToCm(leftTwips),
-            right: twipsToCm(rightTwips)
-          }
+          orient
         };
       });
 
@@ -1363,8 +1305,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
           sectionIndex: 1,
           widthCm: 21.0,
           heightCm: 29.7,
-          orient: 'portrait',
-          marginsCm: { top: 2.54, bottom: 2.54, left: 2.54, right: 2.54 }
+          orient: 'portrait'
         });
       }
 
@@ -1449,8 +1390,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
             sectionIndex: 1,
             widthCm: 21.59,
             heightCm: 27.94,
-            orient: 'portrait',
-            marginsCm: { top: 2.54, bottom: 2.54, left: 2.2, right: 2.54 }
+            orient: 'portrait'
           }
         ],
         paragraphs: [
@@ -1479,46 +1419,6 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       showToast('Contoh Naskah Uji Lengkap & Audit Format .docx berhasil dimuat.');
     }
 
-    function syncMarginInputsFromSettings() {
-      const sel = document.getElementById('margin-preset-select');
-      if (sel) sel.value = appSettings.marginPreset || 'instansi';
-      const tm = appSettings.targetMargin || DEFAULT_SETTINGS.targetMargin;
-      document.getElementById('target-m-top').value = tm.top;
-      document.getElementById('target-m-bottom').value = tm.bottom;
-      document.getElementById('target-m-left').value = tm.left;
-      document.getElementById('target-m-right').value = tm.right;
-      document.getElementById('target-m-tol').value = tm.tol ?? 0.15;
-      document.getElementById('lbl-tol-cm').textContent = tm.tol ?? 0.15;
-    }
-
-    function handleMarginPresetChange() {
-      const presetKey = document.getElementById('margin-preset-select').value;
-      appSettings.marginPreset = presetKey;
-      if (MARGIN_PRESETS[presetKey]) {
-        appSettings.targetMargin = {
-          ...MARGIN_PRESETS[presetKey],
-          tol: parseFloat(document.getElementById('target-m-tol').value) || 0.15
-        };
-        syncMarginInputsFromSettings();
-      }
-      persistSettings();
-      reEvaluateActiveDocxLayout();
-    }
-
-    function handleCustomMarginInput() {
-      document.getElementById('margin-preset-select').value = 'custom';
-      appSettings.marginPreset = 'custom';
-      appSettings.targetMargin = {
-        top: parseFloat(document.getElementById('target-m-top').value) || 3.0,
-        bottom: parseFloat(document.getElementById('target-m-bottom').value) || 2.5,
-        left: parseFloat(document.getElementById('target-m-left').value) || 3.0,
-        right: parseFloat(document.getElementById('target-m-right').value) || 2.0,
-        tol: parseFloat(document.getElementById('target-m-tol').value) || 0.15
-      };
-      persistSettings();
-      reEvaluateActiveDocxLayout();
-    }
-
     function toggleDocxAuditBody() {
       const body = document.getElementById('docx-audit-body');
       const btn = document.getElementById('btn-collapse-docx-audit');
@@ -1542,16 +1442,6 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       }
 
       panel.classList.remove('hidden');
-      const tol = parseFloat(document.getElementById('target-m-tol').value) || 0.15;
-      appSettings.targetMargin.tol = tol;
-      document.getElementById('lbl-tol-cm').textContent = tol;
-
-      const target = {
-        top: parseFloat(document.getElementById('target-m-top').value) || appSettings.targetMargin.top,
-        bottom: parseFloat(document.getElementById('target-m-bottom').value) || appSettings.targetMargin.bottom,
-        left: parseFloat(document.getElementById('target-m-left').value) || appSettings.targetMargin.left,
-        right: parseFloat(document.getElementById('target-m-right').value) || appSettings.targetMargin.right
-      };
 
       const sect = raw.sections[0];
       const layoutFindings = [];
@@ -1587,39 +1477,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       document.getElementById('vis-section-note').textContent = `${raw.sections.length} Section • ${raw.paragraphs.length} Paragraf Terbaca`;
       document.getElementById('docx-audit-subtitle').textContent = `File: ${raw.fileName}`;
 
-      // 2. Evaluasi Margin (Atas, Bawah, Kiri, Kanan)
-      const mSides = [
-        { key: 'top', label: 'Atas', elId: 'vis-m-top', suffix: ' cm' },
-        { key: 'bottom', label: 'Bawah', elId: 'vis-m-bottom', suffix: ' cm' },
-        { key: 'left', label: 'Kiri', elId: 'vis-m-left', suffix: ' cm' },
-        { key: 'right', label: 'Kanan', elId: 'vis-m-right', suffix: ' cm' }
-      ];
-
-      const badMargins = [];
-      mSides.forEach(side => {
-        const actual = sect.marginsCm[side.key];
-        const exp = target[side.key];
-        const ok = Math.abs(actual - exp) <= tol;
-        const el = document.getElementById(side.elId);
-        el.textContent = `${actual}${side.suffix}`;
-        el.className = ok
-          ? 'text-[10px] sm:text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 whitespace-nowrap'
-          : 'text-[10px] sm:text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded bg-red-100 text-red-900 border border-red-300 whitespace-nowrap';
-        if (!ok) {
-          badMargins.push(`${side.label}: aktual ${actual} cm (standar ${exp} cm)`);
-        }
-      });
-
-      if (badMargins.length > 0) {
-        layoutFindings.push({
-          badge: 'Batas Margin',
-          severity: 'critical',
-          title: `Selisih margin melebihi toleransi: ${badMargins.join('; ')}`,
-          suggestion: `Buka menu Layout -> Margins -> Custom Margins di Word, lalu atur Atas ${target.top} cm, Bawah ${target.bottom} cm, Kiri ${target.left} cm, dan Kanan ${target.right} cm.`
-        });
-      }
-
-      // 3. Evaluasi Bullets, Numbering, Indentasi, & Perataan Paragraf
+      // 2. Evaluasi Bullets, Numbering, Indentasi, & Perataan Paragraf
       let manualNumCount = 0;
       let indentIssueCount = 0;
       const levelIndentRef = {};
@@ -1688,7 +1546,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
         }
       });
 
-      // Render 4 Kartu Ringkasan Format
+      // Render Kartu Ringkasan Format
       const summaryCardsEl = document.getElementById('docx-summary-cards');
       const cardsData = [
         {
@@ -1698,19 +1556,13 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
           desc: `${sect.widthCm} × ${sect.heightCm} cm (${sect.orient})`
         },
         {
-          title: '2. Batas Margin Kertas',
-          ok: badMargins.length === 0,
-          status: badMargins.length === 0 ? 'Sesuai Standar' : `${badMargins.length} Sisi Menyimpang`,
-          desc: `A:${sect.marginsCm.top} • B:${sect.marginsCm.bottom} • Ki:${sect.marginsCm.left} • Ka:${sect.marginsCm.right} cm`
-        },
-        {
-          title: '3. Bullets & Numbering',
+          title: '2. Bullets & Numbering',
           ok: manualNumCount === 0,
           status: manualNumCount === 0 ? 'Otomatis & Rapi' : `${manualNumCount} Ketik Manual`,
           desc: manualNumCount === 0 ? 'Tidak ada penomoran spasi manual' : 'Gunakan Multilevel List Word'
         },
         {
-          title: '4. Indentasi & Justify',
+          title: '3. Indentasi & Justify',
           ok: indentIssueCount === 0,
           status: indentIssueCount === 0 ? 'Konsisten' : `${indentIssueCount} Ketidaksesuaian`,
           desc: indentIssueCount === 0 ? 'Hanging indent & Justify seragam' : 'Cek rincian paragraf di bawah'
@@ -1739,7 +1591,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
 
       const listEl = document.getElementById('docx-layout-findings-list');
       if (layoutFindings.length === 0) {
-        listEl.innerHTML = `<div class="py-4 text-center text-xs text-emerald-800 font-medium">Seluruh parameter kertas, margin, numbering, indentasi, dan perataan paragraf telah sesuai standar Tata Naskah Dinas.</div>`;
+        listEl.innerHTML = `<div class="py-4 text-center text-xs text-emerald-800 font-medium">Seluruh parameter kertas, numbering, indentasi, dan perataan paragraf telah sesuai standar Tata Naskah Dinas.</div>`;
       } else {
         listEl.innerHTML = layoutFindings.map(item => `
           <div class="pt-2.5 first:pt-0">
@@ -2120,7 +1972,42 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       'penerbitan': 'menerbitkan',
       'pencabutan': 'mencabut',
       'pembatalan': 'membatalkan',
-      'penyesuaian': 'menyesuaikan'
+      'penyesuaian': 'menyesuaikan',
+      'perubahan': 'mengubah',
+      'peningkatan': 'meningkatkan',
+      'pengembangan': 'mengembangkan',
+      'penanganan': 'menangani',
+      'penyelesaian': 'menyelesaikan',
+      'pembinaan': 'membina',
+      'pendampingan': 'mendampingi',
+      'pelatihan': 'melatih',
+      'pengendalian': 'mengendalikan',
+      'penyelidikan': 'menyelidiki',
+      'penghitungan': 'menghitung',
+      'perhitungan': 'menghitung',
+      'pembayaran': 'membayar',
+      'penyetoran': 'menyetorkan',
+      'pemungutan': 'memungut',
+      'pemotongan': 'memotong',
+      'penghapusan': 'menghapus',
+      'penundaan': 'menunda',
+      'pengembalian': 'mengembalikan',
+      'penggantian': 'mengganti',
+      'penataan': 'menata',
+      'pengelolaan': 'mengelola',
+      'pengaturan': 'mengatur',
+      'pengukuran': 'mengukur',
+      'pengusulan': 'mengusulkan',
+      'pembentukan': 'membentuk',
+      'penguatan': 'memperkuat',
+      'percepatan': 'mempercepat',
+      'perluasan': 'memperluas',
+      'penilikan': 'menilik',
+      'identifikasi': 'mengidentifikasi',
+      'investigasi': 'menginvestigasi',
+      'inventarisasi': 'menginventarisasi',
+      'optimalisasi': 'mengoptimalkan',
+      'digitalisasi': 'mendigitalkan'
     };
 
     function convertPassiveVerbToActive(passiveWord) {
@@ -2172,131 +2059,93 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       return false;
     }
 
-    const REDUNDANT_DICTIONARY = [
-      { bad: 'agar supaya', fix: 'agar', reason: 'Pleonasme (pengulangan dua kata bersinonim).' },
-      { bad: 'adalah merupakan', fix: 'merupakan', reason: 'Predikat ganda yang mubazir.' },
-      { bad: 'dalam rangka untuk', fix: 'guna', reason: 'Frasa bertele-tele, dipadatkan menjadi "guna".' },
-      { bad: 'demi untuk', fix: 'untuk', reason: 'Pemborosan kata tugas.' },
-      { bad: 'sejak dari', fix: 'sejak', reason: 'Frasa redundan.' },
-      { bad: 'mulai sejak', fix: 'sejak', reason: 'Frasa redundan.' },
-      { bad: 'daftar nama-nama', fix: 'daftar nama', reason: 'Kata "daftar" sudah bermakna jamak.' },
-      { bad: 'para pegawai-pegawai', fix: 'para pegawai', reason: 'Penanda jamak ganda.' },
-      { bad: 'para pejabat-pejabat', fix: 'para pejabat', reason: 'Penanda jamak ganda.' },
-      { bad: 'para bapak-bapak', fix: 'Bapak-Bapak', reason: 'Penanda jamak ganda.' },
-      { bad: 'para ibu-ibu', fix: 'Ibu-Ibu', reason: 'Penanda jamak ganda.' },
-      { bad: 'para wajib pajak-wajib pajak', fix: 'para wajib pajak', reason: 'Penanda jamak ganda.' },
-      { bad: 'para hadirin', fix: 'hadirin', reason: 'Kata "hadirin" sudah bermakna jamak.' },
-      { bad: 'seperti misalnya', fix: 'sebagai contoh', reason: 'Gunakan salah satu saja.' },
-      { bad: 'contohnya seperti', fix: 'seperti', reason: 'Pemborosan kata.' },
-      { bad: 'disebabkan karena', fix: 'karena', reason: 'Padatkan menjadi "karena" agar aktif.' },
-      { bad: 'tergantung dari', fix: 'bergantung pada', reason: 'Preposisi baku KBBI adalah "bergantung pada".' },
-      { bad: 'terdiri dari', fix: 'terdiri atas', reason: 'Pasangan baku naskah dinas adalah "terdiri atas".' },
-      { bad: 'berdasarkan pada', fix: 'berdasarkan', reason: 'Tidak memerlukan tambahan "pada".' },
-      { bad: 'masing-masing unit-unit', fix: 'setiap unit', reason: 'Penanda jamak berlebih.' },
-      { bad: 'naik ke atas', fix: 'naik', reason: 'Pleonasme arah.' },
-      { bad: 'turun ke bawah', fix: 'turun', reason: 'Pleonasme arah.' },
-      { bad: 'mundur ke belakang', fix: 'mundur', reason: 'Pleonasme arah.' },
-      { bad: 'maju ke depan', fix: 'maju', reason: 'Pleonasme arah.' }
-    ];
-
-    const KBBI_TYPO_DICTIONARY = [
-      { bad: 'sekedar', fix: 'sekadar' },
-      { bad: 'resiko', fix: 'risiko' },
-      { bad: 'analisa', fix: 'analisis' },
-      { bad: 'aktifitas', fix: 'aktivitas' },
-      { bad: 'efektifitas', fix: 'efektivitas' },
-      { bad: 'produktifitas', fix: 'produktivitas' },
-      { bad: 'kreatifitas', fix: 'kreativitas' },
-      { bad: 'kwalitas', fix: 'kualitas' },
-      { bad: 'kwantitas', fix: 'kuantitas' },
-      { bad: 'jadual', fix: 'jadwal' },
-      { bad: 'merubah', fix: 'mengubah' },
-      { bad: 'mempengaruhi', fix: 'memengaruhi' },
-      { bad: 'menterjemahkan', fix: 'menerjemahkan' },
-      { bad: 'mensukseskan', fix: 'menyukseskan' },
-      { bad: 'mensosialisasikan', fix: 'menyosialisasikan' },
-      { bad: 'mentargetkan', fix: 'menargetkan' },
-      { bad: 'mengkoordinasikan', fix: 'mengoordinasikan' },
-      { bad: 'mengkomunikasikan', fix: 'mengomunikasikan' },
-      { bad: 'praktek', fix: 'praktik' },
-      { bad: 'tehnik', fix: 'teknik' },
-      { bad: 'sistim', fix: 'sistem' },
-      { bad: 'obyek', fix: 'objek' },
-      { bad: 'subyek', fix: 'subjek' },
-      { bad: 'nasehat', fix: 'nasihat' },
-      { bad: 'ijin', fix: 'izin' },
-      { bad: 'himbau', fix: 'imbau' },
-      { bad: 'himbauan', fix: 'imbauan' },
-      { bad: 'menghimbau', fix: 'mengimbau' },
-      { bad: 'standarisasi', fix: 'standardisasi' },
-      { bad: 'realisir', fix: 'realisasi' },
-      { bad: 'koordinir', fix: 'koordinasi' },
-      { bad: 'legalisir', fix: 'legalisasi' },
-      { bad: 'formil', fix: 'formal' },
-      { bad: 'komplek', fix: 'kompleks' },
-      { bad: 'jaman', fix: 'zaman' },
-      { bad: 'azas', fix: 'asas' },
-      { bad: 'materai', fix: 'meterai' },
-      { bad: 'silahkan', fix: 'silakan' },
-      { bad: 'detil', fix: 'detail' },
-      { bad: 'berfikir', fix: 'berpikir' },
-      { bad: 'faham', fix: 'paham' },
-      { bad: 'fihak', fix: 'pihak' },
-      { bad: 'kementrian', fix: 'kementerian' },
-      { bad: 'direktorat jendral', fix: 'direktorat jenderal' },
-      { bad: 'sekertaris', fix: 'sekretaris' },
-      { bad: 'notulen', fix: 'notula' },
-      { bad: 'kordinasi', fix: 'koordinasi' },
-      { bad: 'pelaksanan', fix: 'pelaksanaan' },
-      { bad: 'perusahan', fix: 'perusahaan' },
-      { bad: 'tandatangan', fix: 'tanda tangan' },
-      { bad: 'bertanggungjawab', fix: 'bertanggung jawab' },
-      { bad: 'kerjasama', fix: 'kerja sama' },
-      { bad: 'terimakasih', fix: 'terima kasih' },
-      { bad: 'tindaklanjut', fix: 'tindak lanjut' },
-      ...Object.entries(PREPOSITION_DI_TYPOS)
-        .filter(([k]) => k !== 'diatas')
-        .map(([bad, fix]) => ({ bad, fix }))
-    ];
-
     const NATURAL_NYA_ROOTS = new Set([
       'hanya', 'tanya', 'bertanya', 'menanyakan', 'pertanyaan', 'mempertanyakan',
       'punya', 'mempunyai', 'kepunyaan', 'nyata', 'ternyata', 'menyatakan', 'pernyataan',
       'nyaman', 'kenyamanan', 'nyaring', 'nyaris', 'nyawa', 'nyonya', 'senyap', 'lenyap',
-      'minyak', 'banyak', 'sebanyak', 'kebanyakan', 'renyah', 'sinyal', 'anyam', 'kunyah', 'denyut'
+      'minyak', 'banyak', 'sebanyak', 'kebanyakan', 'renyah', 'sinyal', 'anyam', 'kunyah', 'denyut',
+      'kenya', 'sanya', 'bahwasanya'
     ]);
 
+    // Kata/frasa berakhiran -nya yang lazim di naskah dinas beserta padanan tanpa -nya
+    // yang maknanya setara (bukan sekadar "X tersebut"). Urutan: frasa panjang lebih dulu.
     const TRANSITION_NYA_REPLACEMENTS = [
       { bad: 'selambat-lambatnya', fix: 'paling lambat' },
-      { bad: 'sekurang-kurangnya', fix: 'paling sedikit' },
       { bad: 'secepat-cepatnya', fix: 'segera' },
+      { bad: 'sekurang-kurangnya', fix: 'paling sedikit' },
+      { bad: 'setidak-tidaknya', fix: 'paling sedikit' },
+      { bad: 'sebanyak-banyaknya', fix: 'paling banyak' },
+      { bad: 'setinggi-tingginya', fix: 'paling tinggi' },
+      { bad: 'serendah-rendahnya', fix: 'paling rendah' },
+      { bad: 'selama-lamanya', fix: 'paling lama' },
       { bad: 'sebaik-baiknya', fix: 'secara optimal' },
       { bad: 'sebesar-besarnya', fix: 'secara maksimal' },
+      { bad: 'sebenar-benarnya', fix: 'dengan benar' },
+      { bad: 'sebagaimana mestinya', fix: 'sesuai ketentuan' },
       { bad: 'pada dasarnya', fix: 'secara prinsip' },
       { bad: 'pada prinsipnya', fix: 'secara prinsip' },
       { bad: 'pada umumnya', fix: 'secara umum' },
       { bad: 'pada intinya', fix: 'secara ringkas' },
-      { bad: 'oleh karenanya', fix: 'oleh sebab itu' },
+      { bad: 'pada akhirnya', fix: 'pada tahap akhir' },
+      { bad: 'pada gilirannya', fix: 'kemudian' },
+      { bad: 'oleh karenanya', fix: 'oleh karena itu' },
       { bad: 'dengan sendirinya', fix: 'secara otomatis' },
-      { bad: 'selanjutnya', fix: 'pada tahap lanjutan' },
-      { bad: 'sebelumnya', fix: 'sebelum tahap ini' },
-      { bad: 'berikutnya', fix: 'tahap lanjutan' },
+      { bad: 'dengan demikian maka', fix: 'dengan demikian' },
+      { bad: 'selambatnya', fix: 'paling lambat' },
+      { bad: 'sedikitnya', fix: 'paling sedikit' },
+      { bad: 'setidaknya', fix: 'paling sedikit' },
+      { bad: 'secepatnya', fix: 'segera' },
+      { bad: 'sepenuhnya', fix: 'secara penuh' },
+      { bad: 'seluruhnya', fix: 'secara keseluruhan' },
+      { bad: 'selengkapnya', fix: 'secara lengkap' },
+      { bad: 'seutuhnya', fix: 'secara utuh' },
+      { bad: 'selanjutnya', fix: 'lebih lanjut' },
+      { bad: 'sebelumnya', fix: 'sebelum ini' },
+      { bad: 'sesudahnya', fix: 'setelah itu' },
+      { bad: 'setelahnya', fix: 'setelah itu' },
+      { bad: 'berikutnya', fix: 'berikut' },
+      { bad: 'karenanya', fix: 'karena itu' },
+      { bad: 'sehingganya', fix: 'sehingga' },
       { bad: 'umumnya', fix: 'secara umum' },
+      { bad: 'biasanya', fix: 'secara umum' },
       { bad: 'khususnya', fix: 'terutama' },
-      { bad: 'misalnya', fix: 'sebagai contoh' },
+      { bad: 'utamanya', fix: 'terutama' },
+      { bad: 'terutamanya', fix: 'terutama' },
       { bad: 'contohnya', fix: 'sebagai contoh' },
       { bad: 'kesimpulannya', fix: 'sebagai simpulan' },
-      { bad: 'intinya', fix: 'pokok bahasan ini' },
+      { bad: 'intinya', fix: 'secara ringkas' },
       { bad: 'sebaliknya', fix: 'di sisi lain' },
-      { bad: 'secepatnya', fix: 'segera' },
-      { bad: 'setidaknya', fix: 'paling sedikit' },
       { bad: 'bahwasanya', fix: 'bahwa' },
+      { bad: 'seharusnya', fix: 'harus' },
+      { bad: 'semestinya', fix: 'harus' },
+      { bad: 'sebaiknya', fix: 'perlu' },
+      { bad: 'hendaknya', fix: 'perlu' },
+      { bad: 'tentunya', fix: 'tentu' },
+      { bad: 'rupanya', fix: 'ternyata' },
+      { bad: 'tampaknya', fix: 'tampak' },
+      { bad: 'sepertinya', fix: 'kemungkinan' },
+      { bad: 'agaknya', fix: 'kemungkinan' },
+      { bad: 'lainnya', fix: 'lain' },
+      { bad: 'semuanya', fix: 'semua' },
+      { bad: 'keduanya', fix: 'kedua hal itu' },
       { bad: 'kiranya', fix: '' },
       { bad: 'sebenarnya', fix: '' },
       { bad: 'sesungguhnya', fix: '' },
       { bad: 'nantinya', fix: 'ke depan' },
       { bad: 'akhirnya', fix: 'pada tahap akhir' },
-      { bad: 'awalnya', fix: 'pada tahap awal' }
+      { bad: 'awalnya', fix: 'semula' },
+      { bad: 'kepadanya', fix: 'kepada yang bersangkutan' },
+      { bad: 'padanya', fix: 'pada yang bersangkutan' },
+      { bad: 'baginya', fix: 'bagi yang bersangkutan' },
+      { bad: 'olehnya', fix: 'oleh yang bersangkutan' },
+      { bad: 'dengannya', fix: 'dengan yang bersangkutan' },
+      { bad: 'darinya', fix: 'dari yang bersangkutan' },
+      { bad: 'untuknya', fix: 'untuk yang bersangkutan' },
+      { bad: 'terhadapnya', fix: 'terhadap hal itu' },
+      { bad: 'tentangnya', fix: 'tentang hal itu' },
+      { bad: 'atasnya', fix: 'atas hal itu' },
+      { bad: 'dalamnya', fix: 'di dalam' },
+      { bad: 'misalnya', fix: 'sebagai contoh' }
     ];
 
     const NATURAL_PUN_ROOTS = new Set([
@@ -2320,6 +2169,462 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       'Sehubungan dengan', 'Berdasarkan', 'Terhadap', 'Melalui',
       'Kepada', 'Dalam', 'Untuk', 'Bagi', 'Atas'
     ];
+
+    /* =========================================================================
+       5b. KAIDAH KBBI V & PUEBI: KATA BAKU, EJAAN, DAN KALIMAT EFEKTIF (HEMAT)
+       -------------------------------------------------------------------------
+       Sumber acuan:
+       • KBBI Edisi V — dataset github.com/baguskto/kbbi-api (data/kamus-kbbi.js,
+         dibangkitkan oleh tools/build_kamus.py; berisi bentuk tidak baku -> baku
+         dan bentuk peluluhan KTSP yang keliru -> benar).
+       • PUEBI Daring — github.com/ivanlanin/puebi (ivanlanin.github.io/puebi),
+         nomor pasal dicantumkan pada setiap kaidah.
+       Setiap kaidah dipakai bersama oleh pemindai (penanda temuan) dan oleh
+       mesin usulan (penulisan ulang), sehingga temuan & usulan selalu selaras.
+       ========================================================================= */
+    const KAMUS_KBBI = (typeof window !== 'undefined' && window.MATAHARI_KAMUS && window.MATAHARI_KAMUS.nonbaku)
+      ? window.MATAHARI_KAMUS
+      : { nonbaku: {}, ktsp: {}, jumlah: { nonbaku: 0, ktsp: 0 } };
+
+    const PUEBI_BASE = 'https://ivanlanin.github.io/puebi/';
+    const KBBI_BASE = 'https://kbbi.kemdikbud.go.id/entri/';
+    const RUJUKAN = {
+      KBBI: { label: 'KBBI V', url: null },
+      KTSP: { label: 'PUEBI II.B.1 & KBBI V (peluluhan k, t, s, p pada meN-/peN-)', url: PUEBI_BASE + 'kata/kata-berimbuhan/' },
+      IMBUHAN: { label: 'PUEBI II.B.1 (imbuhan ditulis serangkai)', url: PUEBI_BASE + 'kata/kata-berimbuhan/' },
+      TERIKAT: { label: 'PUEBI II.B.2 (bentuk terikat ditulis serangkai)', url: PUEBI_BASE + 'kata/kata-berimbuhan/' },
+      GABUNGAN_PISAH: { label: 'PUEBI II.D.1 & II.D.3 (gabungan kata ditulis terpisah)', url: PUEBI_BASE + 'kata/gabungan-kata/' },
+      GABUNGAN_PADU: { label: 'PUEBI II.D.4 & II.D.5 (gabungan kata ditulis serangkai)', url: PUEBI_BASE + 'kata/gabungan-kata/' },
+      KATA_DEPAN: { label: 'PUEBI II.F (kata depan di/ke ditulis terpisah)', url: PUEBI_BASE + 'kata/kata-depan/' },
+      PARTIKEL: { label: 'PUEBI II.G (penulisan partikel pun dan per)', url: PUEBI_BASE + 'kata/partikel/' },
+      SINGKATAN: { label: 'PUEBI II.H (singkatan umum bertitik; naskah dinas ditulis lengkap)', url: PUEBI_BASE + 'kata/singkatan-dan-akronim/' },
+      ANGKA: { label: 'PUEBI II.I (penulisan lambang bilangan & mata uang)', url: PUEBI_BASE + 'kata/angka-dan-bilangan/' },
+      TANDA_BACA: { label: 'PUEBI III (tanda baca dirapatkan dengan kata sebelumnya)', url: PUEBI_BASE + 'tanda-baca/' },
+      HEMAT: { label: 'Kalimat efektif: prinsip kehematan (hindari pleonasme)', url: null },
+      VERBA: { label: 'Kalimat efektif: verba lugas, hindari nominalisasi', url: null },
+      KONJUNGSI: { label: 'Kalimat efektif: konjungsi berpasangan tidak boleh ganda', url: null }
+    };
+
+    // Kata ulang leksikal yang BUKAN penanda jamak (tidak boleh dipangkas).
+    const LEXICAL_REDUPLICATION = new Set([
+      'undang-undang', 'kupu-kupu', 'laba-laba', 'kura-kura', 'ubun-ubun', 'paru-paru', 'mata-mata',
+      'biri-biri', 'pura-pura', 'masing-masing', 'gara-gara', 'oleh-oleh', 'alun-alun', 'anai-anai',
+      'cumi-cumi', 'kunang-kunang', 'ani-ani', 'hati-hati', 'sia-sia', 'tiba-tiba', 'rata-rata',
+      'sama-sama', 'baik-baik', 'kira-kira', 'mula-mula', 'lekas-lekas', 'jangan-jangan'
+    ]);
+
+    const NOUN_VERB_COLLAPSE_WITH_PREP = {
+      // "melakukan koordinasi dengan" -> "berkoordinasi dengan"
+      'dengan': {
+        'koordinasi': 'berkoordinasi', 'diskusi': 'berdiskusi', 'konsultasi': 'berkonsultasi',
+        'komunikasi': 'berkomunikasi', 'kerja sama': 'bekerja sama', 'pertemuan': 'bertemu',
+        'rapat': 'rapat', 'dialog': 'berdialog', 'kolaborasi': 'berkolaborasi', 'sinergi': 'bersinergi'
+      },
+      'ke': { 'kunjungan': 'berkunjung', 'perjalanan dinas': 'melakukan perjalanan dinas' }
+    };
+
+    const MEMBERIKAN_COLLAPSE = {
+      // nomina: [verba, buang preposisi sesudahnya?]
+      'penjelasan': ['menjelaskan', false], 'bantuan': ['membantu', true], 'dukungan': ['mendukung', true],
+      'persetujuan': ['menyetujui', true], 'arahan': ['mengarahkan', true], 'pengarahan': ['mengarahkan', true],
+      'tanggapan': ['menanggapi', true], 'informasi': ['menginformasikan', false], 'penilaian': ['menilai', true],
+      'rekomendasi': ['merekomendasikan', false], 'penegasan': ['menegaskan', false], 'jawaban': ['menjawab', false],
+      'pendampingan': ['mendampingi', true], 'pelayanan': ['melayani', true], 'perlindungan': ['melindungi', true],
+      'apresiasi': ['mengapresiasi', true], 'izin': ['mengizinkan', true], 'konfirmasi': ['mengonfirmasi', false],
+      'klarifikasi': ['mengklarifikasi', false], 'bimbingan': ['membimbing', true], 'pembinaan': ['membina', true]
+    };
+
+    const MEMPUNYAI_COLLAPSE = {
+      'kewajiban': 'berkewajiban', 'tugas': 'bertugas', 'wewenang': 'berwenang', 'kewenangan': 'berwenang',
+      'hak': 'berhak', 'peran': 'berperan', 'peranan': 'berperan', 'tujuan': 'bertujuan',
+      'tanggung jawab': 'bertanggung jawab', 'kepentingan': 'berkepentingan', 'pengaruh': 'berpengaruh'
+    };
+
+    const W = (alt) => new RegExp(`\\b(?:${alt})\\b`, 'gi');
+
+    // Daftar kaidah berbasis pola (frasa). Urutan penting: yang lebih spesifik lebih dulu.
+    const LEX_RULES = [
+      /* ---------- REDUNDAN / PLEONASME (kalimat efektif: kehematan) ---------- */
+      { cat: 'REDUNDAN', rx: W('agar\\s+supaya|supaya\\s+agar'), fix: 'agar', reason: '"agar" dan "supaya" bersinonim; cukup pakai salah satu.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('adalah\\s+merupakan|merupakan\\s+adalah|ialah\\s+merupakan|adalah\\s+ialah'), fix: 'merupakan', reason: 'Dua kata penghubung predikat ("adalah", "merupakan") dipakai bersamaan.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('dalam\\s+rangka\\s+(?:untuk|guna)'), fix: 'untuk', reason: '"dalam rangka" dan "untuk" sama-sama menyatakan tujuan.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('demi\\s+untuk|untuk\\s+demi'), fix: 'untuk', reason: 'Dua kata tugas bermakna tujuan dipakai bersamaan.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('sejak\\s+dari|mulai\\s+sejak|sejak\\s+mulai'), fix: 'sejak', reason: '"sejak" sudah bermakna titik awal waktu.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('seperti\\s+misalnya|misalnya\\s+seperti|seperti\\s+contohnya|contohnya\\s+seperti'), fix: 'seperti', reason: 'Dua penanda contoh dipakai bersamaan.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('seperti\\s+antara\\s+lain|antara\\s+lain\\s+seperti|antara\\s+lain\\s+misalnya|misalnya\\s+antara\\s+lain'), fix: 'antara lain', reason: 'Dua penanda contoh dipakai bersamaan.', ref: 'HEMAT' },
+      {
+        cat: 'REDUNDAN',
+        rx: /\b(seperti|antara\s+lain|misalnya)\s+([^.;:\n]{2,120}?),?\s+(?:dan\s+lain\s+sebagainya|dan\s+sebagainya|dan\s+lain-lain|dll\.?|dsb\.?)(?=[\s.,;:]|$)/gi,
+        fix: (m, a, list) => `${a} ${/,/.test(list) && !/\bdan\b/i.test(list) ? list.replace(/,\s*([^,]+)$/, ' dan $1') : list}`,
+        reason: '"seperti/antara lain" sudah menyatakan daftar contoh yang tidak lengkap, sehingga "dan sebagainya/dan lain-lain" mubazir.',
+        ref: 'HEMAT'
+      },
+      { cat: 'REDUNDAN', rx: W('dan\\s+lain-lain\\s+sebagainya|dan\\s+lain\\s+sebagainya'), fix: 'dan sebagainya', reason: '"lain-lain" dan "sebagainya" bermakna sama.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('disebabkan\\s+(?:oleh\\s+)?karena|dikarenakan\\s+karena|karena\\s+disebabkan(?:\\s+oleh)?|oleh\\s+karena\\s+disebabkan'), fix: 'karena', reason: '"disebabkan" dan "karena" sama-sama menyatakan sebab.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('tergantung\\s+(?:dari|pada|kepada)|bergantung\\s+(?:dari|kepada)'), fix: 'bergantung pada', reason: 'Bentuk baku KBBI: "bergantung pada".', ref: 'KBBI' },
+      { cat: 'REDUNDAN', rx: W('terdiri\\s+dari'), fix: 'terdiri atas', reason: 'Pasangan preposisi baku: "terdiri atas" (KBBI).', ref: 'KBBI' },
+      { cat: 'REDUNDAN', rx: W('berdasarkan\\s+(?:pada|atas|kepada)'), fix: 'berdasarkan', reason: '"berdasarkan" tidak memerlukan preposisi tambahan.', ref: 'HEMAT' },
+      {
+        cat: 'REDUNDAN',
+        rx: /\b(para|banyak|beberapa|berbagai|semua|seluruh|sejumlah|segenap|setiap|tiap|segala|aneka|daftar|kumpulan)\s+([a-z]+(?:\s+[a-z]+)?)-\2\b/gi,
+        fix: (m, q, n) => LEXICAL_REDUPLICATION.has(`${n.toLowerCase()}-${n.toLowerCase()}`) ? m : `${q} ${n}`,
+        skip: (m, q, n) => LEXICAL_REDUPLICATION.has(`${n.toLowerCase()}-${n.toLowerCase()}`),
+        reason: 'Penanda jamak ganda: kata bilangan/penjamak sudah menyatakan jamak, kata ulang tidak diperlukan.',
+        ref: 'HEMAT'
+      },
+      { cat: 'REDUNDAN', rx: W('para\\s+hadirin'), fix: 'hadirin', reason: '"hadirin" sudah bermakna jamak (KBBI).', ref: 'KBBI' },
+      { cat: 'REDUNDAN', rx: /\bsangat\s+([a-zA-Z-]+)\s+sekali\b/gi, fix: (m, adj) => `sangat ${adj}`, reason: '"sangat" dan "sekali" sama-sama penguat; cukup salah satu.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: /\b(paling|terlalu)\s+([a-zA-Z-]+)\s+sekali\b/gi, fix: (m, a, adj) => `${a} ${adj}`, reason: 'Penguat ganda.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('amat\\s+sangat|sangat\\s+amat'), fix: 'sangat', reason: 'Penguat ganda.', ref: 'HEMAT' },
+      {
+        cat: 'REDUNDAN',
+        rx: /\bpaling\s+(terbaik|terbesar|tertinggi|terendah|terkecil|terpenting|terbanyak|tercepat|terdekat|terjauh|termurah|termahal|terbaru|terlengkap|terutama|terakhir|terlama|terburuk|terberat)\b/gi,
+        fix: (m, sup) => sup,
+        reason: 'Superlatif ganda: awalan ter- sudah bermakna "paling".',
+        ref: 'HEMAT'
+      },
+      { cat: 'REDUNDAN', rx: /\bhanya\s+([a-zA-Z0-9-]+(?:\s+[a-zA-Z0-9-]+)?)\s+saja\b/gi, fix: (m, mid) => `hanya ${mid}`, reason: '"hanya" dan "saja" bermakna sama.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: /\bsaling\s+([a-zA-Z-]+)\s+satu\s+sama\s+lain\b/gi, fix: (m, v) => `saling ${v}`, reason: '"saling" sudah bermakna berbalasan.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: /\bsaling\s+([a-z]+)-(me[a-z]+)\b/gi, fix: (m, a, v) => `saling ${v}`, reason: 'Kata ulang berbalasan (bantu-membantu) sudah bermakna "saling".', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: /\bmasing-masing\s+([a-zA-Z-]+)\s+sendiri\b/gi, fix: (m, n) => `setiap ${n}`, reason: '"masing-masing" dan "sendiri" bermakna sama.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: /\b(naik)\s+ke\s+atas\b|\b(turun)\s+ke\s+bawah\b|\b(mundur)\s+ke\s+belakang\b|\b(maju)\s+ke\s+depan\b/gi, fix: (m, a, b, c, d) => a || b || c || d, reason: 'Pleonasme arah: verba sudah mengandung arah.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('masuk\\s+ke\\s+dalam'), fix: 'masuk ke', reason: '"masuk" sudah bermakna ke dalam.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('kembali\\s+lagi'), fix: 'kembali', reason: '"kembali" sudah bermakna lagi.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('lalu\\s+kemudian|kemudian\\s+lalu'), fix: 'kemudian', reason: 'Dua penanda urutan bermakna sama.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('kemudian\\s+setelah\\s+itu|setelah\\s+itu\\s+kemudian'), fix: 'setelah itu', reason: 'Dua penanda urutan bermakna sama.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('dan\\s+juga'), fix: 'dan', reason: '"dan" sudah bermakna penambahan.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('untuk\\s+sementara\\s+waktu'), fix: 'untuk sementara', reason: '"sementara" sudah bermakna waktu yang tidak lama (KBBI).', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('salah\\s+satu\\s+dari(?:pada)?'), fix: 'salah satu', reason: '"salah satu" sudah bermakna satu di antara.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('kurang\\s+lebih\\s+sekitar|sekitar\\s+kurang\\s+lebih|kira-kira\\s+sekitar|sekitar\\s+kira-kira'), fix: 'sekitar', reason: 'Dua penanda perkiraan dipakai bersamaan.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('tentang\\s+mengenai|mengenai\\s+tentang'), fix: 'mengenai', reason: 'Dua preposisi bermakna sama.', ref: 'HEMAT' },
+      {
+        cat: 'REDUNDAN',
+        rx: /\b(membahas|membicarakan|mendiskusikan|menjelaskan|menguraikan|mempelajari|menceritakan|memaparkan|mengkaji|menelaah|menganalisis|mengevaluasi|mempersoalkan|mempermasalahkan)\s+(?:tentang|mengenai|perihal)\b/gi,
+        fix: (m, v) => v,
+        reason: 'Verba transitif langsung diikuti objek; preposisi "tentang/mengenai" mubazir.',
+        ref: 'HEMAT'
+      },
+      { cat: 'REDUNDAN', rx: /\b(menyadari|memahami|mengharapkan|memerlukan|membutuhkan|mengetahui)\s+akan\b/gi, fix: (m, v) => v, reason: 'Verba transitif tidak memerlukan "akan" sebelum objek.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('sudah\\s+pernah'), fix: 'pernah', reason: '"pernah" sudah bermakna telah dialami.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('telah\\s+sudah|sudah\\s+telah'), fix: 'telah', reason: 'Dua penanda aspek bermakna sama.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('sebagai\\s+berikut\\s+(?:di\\s+bawah\\s+)?ini|seperti\\s+tersebut\\s+di\\s+bawah\\s+ini'), fix: 'sebagai berikut', reason: '"sebagai berikut" sudah merujuk ke uraian sesudahnya.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: /\b(apabila|jika|bila)\s+(?:jika|apabila|seandainya|bila)\b/gi, fix: (m, a) => a, reason: 'Dua konjungsi syarat dipakai bersamaan.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('seandainya\\s+jika|andaikata\\s+jika'), fix: 'seandainya', reason: 'Dua konjungsi pengandaian dipakai bersamaan.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('berbagai\\s+macam|aneka\\s+macam|bermacam-macam\\s+jenis'), fix: 'berbagai', reason: '"berbagai" sudah bermakna bermacam-macam (KBBI).', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: W('zaman\\s+dahulu\\s+kala|jaman\\s+dahulu\\s+kala'), fix: 'dahulu kala', reason: '"dahulu kala" sudah bermakna zaman lampau.', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: /,\s*di\s?mana\b(?!\s+pun)/gi, fix: ' yang', reason: '"di mana" bukan penghubung relatif dalam bahasa Indonesia baku; gunakan "yang" atau "tempat".', ref: 'HEMAT' },
+      { cat: 'REDUNDAN', rx: /\byang\s+mana\b(?!\s+pun)/gi, fix: 'yang', reason: '"yang mana" sebagai penghubung relatif adalah bentuk mubazir; cukup "yang".', ref: 'HEMAT' },
+
+      /* ---------- KONJUNGSI GANDA ---------- */
+      {
+        cat: 'REDUNDAN',
+        rx: /\b(meskipun|walaupun|kendatipun|biarpun|sungguhpun)\b([^.;\n]*?),\s*(?:tetapi|namun|akan\s+tetapi)\s+/gi,
+        fix: (m, c, mid) => `${c}${mid}, `,
+        reason: 'Konjungsi berpasangan ganda ("meskipun ... tetapi"): pilih salah satu.',
+        ref: 'KONJUNGSI'
+      },
+      {
+        cat: 'REDUNDAN',
+        rx: /\b(karena|oleh\s+karena(?:\s+itu)?|oleh\s+sebab\s+itu|sebab|jika|apabila|bila|kalau|bilamana)\b([^.;\n]*?),\s*maka\s+/gi,
+        fix: (m, c, mid) => `${c}${mid}, `,
+        reason: 'Konjungsi ganda ("karena/jika ... maka"): induk kalimat tidak perlu diawali "maka".',
+        ref: 'KONJUNGSI'
+      },
+
+      /* ---------- VERBA LUGAS (hindari nominalisasi bertele-tele) ---------- */
+      {
+        cat: 'REDUNDAN',
+        rx: new RegExp(`\\b(?:melakukan|mengadakan|melaksanakan)\\s+(${Object.keys(NOUN_VERB_COLLAPSE_WITH_PREP.dengan).join('|')})\\s+dengan\\b`, 'gi'),
+        fix: (m, n) => `${NOUN_VERB_COLLAPSE_WITH_PREP.dengan[n.toLowerCase()]} dengan`,
+        reason: 'Verba + nomina bertele-tele; gunakan verba langsung.',
+        ref: 'VERBA'
+      },
+      {
+        cat: 'REDUNDAN',
+        rx: new RegExp(`\\b(?:melakukan|mengadakan|melaksanakan)\\s+(${Object.keys(NOMINALIZATION_COLLAPSE_MAP).sort((a, b) => b.length - a.length).join('|').replace(/ /g, '\\s+')})(?:\\s+(?:terhadap|atas))?\\b`, 'gi'),
+        fix: (m, n) => NOMINALIZATION_COLLAPSE_MAP[n.toLowerCase().replace(/\s+/g, ' ')],
+        reason: '"melakukan/melaksanakan + nomina" dapat dipadatkan menjadi verba langsung.',
+        ref: 'VERBA'
+      },
+      {
+        cat: 'REDUNDAN',
+        rx: /\b(?:melakukan|mengadakan)\s+(kunjungan)\s+ke\b/gi,
+        fix: () => 'berkunjung ke',
+        reason: 'Verba + nomina bertele-tele; gunakan verba langsung.',
+        ref: 'VERBA'
+      },
+      {
+        cat: 'REDUNDAN',
+        rx: /\b(?:memberikan|memberi)\s+(penjelasan|bantuan|dukungan|persetujuan|arahan|pengarahan|tanggapan|informasi|penilaian|rekomendasi|penegasan|jawaban|pendampingan|pelayanan|perlindungan|apresiasi|izin|konfirmasi|klarifikasi|bimbingan|pembinaan)(\s+(?:kepada|terhadap|bagi|untuk))?\b/gi,
+        fix: (m, n, prep) => {
+          const [verb, dropPrep] = MEMBERIKAN_COLLAPSE[n.toLowerCase()];
+          return prep && !dropPrep ? `${verb}${prep}` : verb;
+        },
+        reason: '"memberikan + nomina" dapat dipadatkan menjadi verba langsung.',
+        ref: 'VERBA'
+      },
+      { cat: 'REDUNDAN', rx: W('mengambil\\s+keputusan|membuat\\s+keputusan'), fix: 'memutuskan', reason: 'Verba + nomina dapat dipadatkan menjadi verba langsung.', ref: 'VERBA' },
+      {
+        cat: 'REDUNDAN',
+        rx: /\b(?:mempunyai|memiliki)\s+(kewajiban|tugas|wewenang|kewenangan|hak|peranan|peran|tujuan|tanggung\s+jawab|kepentingan|pengaruh)\b/gi,
+        fix: (m, n) => MEMPUNYAI_COLLAPSE[n.toLowerCase().replace(/\s+/g, ' ')],
+        reason: '"mempunyai/memiliki + nomina" dapat dipadatkan dengan awalan ber-.',
+        ref: 'VERBA'
+      },
+
+      /* ---------- PUEBI: GABUNGAN KATA, BENTUK TERIKAT, PARTIKEL, ANGKA ---------- */
+      {
+        cat: 'PUEBI',
+        rx: /\b(ditindak|menindak|ditanda|menanda|penanda|dipertanggung|mempertanggung|pertanggung|diberi|memberi|dikerja|disebar|menyebar|penyebar|digaris|menggaris|dilipat|melipat|pengambil|diambil|mengambil)\s+(lanjuti|tangani|tanganan|jawabkan|jawaban|tahukan|samakan|luaskan|luasan|bawahi|gandakan|alihan|alihkan)\b/gi,
+        fix: (m, a, b) => `${a}${b}`,
+        skip: (m, a, b) => {
+          const pairs = { lanjuti: /tindak$/i, tangani: /tanda$/i, tanganan: /tanda$/i, jawabkan: /tanggung$/i, jawaban: /tanggung$/i, tahukan: /beri$/i, samakan: /kerja$/i, luaskan: /sebar$/i, luasan: /sebar$/i, bawahi: /garis$/i, gandakan: /lipat$/i, alihan: /ambil$/i, alihkan: /ambil$/i };
+          return !(pairs[b.toLowerCase()] && pairs[b.toLowerCase()].test(a));
+        },
+        reason: 'Gabungan kata yang mendapat awalan dan akhiran sekaligus ditulis serangkai.',
+        ref: 'GABUNGAN_PADU'
+      },
+      {
+        cat: 'PUEBI',
+        rx: /\b(acap|bila|sebagai|apa|bagai|kilo|sedia|peri|suka|sapu|wira|kaca|segi|duka)\s+(kali|mana|bila|meter|kala|laku|rela|cita|tangan|swasta|mata|tiga)\b/gi,
+        fix: (m, a, b) => `${a}${b}`,
+        skip: (m, a, b) => {
+          const ok = ['acapkali', 'bilamana', 'sebagaimana', 'apabila', 'bagaimana', 'kilometer', 'sediakala', 'perilaku', 'sukarela', 'sukacita', 'saputangan', 'wiraswasta', 'kacamata', 'segitiga', 'dukacita'];
+          return !ok.includes((a + b).toLowerCase());
+        },
+        reason: 'Gabungan kata yang sudah padu ditulis serangkai.',
+        ref: 'GABUNGAN_PADU'
+      },
+      {
+        cat: 'PUEBI',
+        rx: /\b(antar|pasca|non|sub|multi|pra|semi|purna|ekstra|intra|supra|ultra|kontra|anti|swa)\s+([A-Za-z][A-Za-z]{2,})\b(?!-)/g,
+        fix: (m, pre, word) => (/^[A-Z]/.test(word) ? `${pre}-${word}` : `${pre}${word}`),
+        skip: (m, pre, word) => /^(dan|atau|yang|dari|untuk|dengan|pada|dalam|ini|itu|jemput|esa|serta|maupun)$/i.test(word),
+        reason: 'Bentuk terikat (antar-, pasca-, non-, sub-, multi-, dsb.) ditulis serangkai; diberi tanda hubung bila kata berikutnya berhuruf kapital.',
+        ref: 'TERIKAT'
+      },
+      {
+        cat: 'PUEBI',
+        rx: /\b(Antar|Pasca|Non|Sub|Multi|Pra|Semi|Purna|Ekstra|Intra|Supra|Kontra|Anti)\s+([A-Za-z]{3,})\b(?!-)/g,
+        fix: (m, pre, word) => (word === word.toUpperCase() ? `${pre}-${word}` : `${pre}${word.toLowerCase()}`),
+        // Kata berhuruf awal kapital setelah "Antar/Sub/..." kemungkinan nama diri (mis. "Bapak Antar Sentosa"),
+        // kecuali unit organisasi yang lazim ("Sub Bagian", "Sub Direktorat").
+        skip: (m, pre, word) => /^(dan|atau|yang|dari|untuk|dengan|pada|dalam|ini|itu|jemput|serta|maupun)$/i.test(word) ||
+          (/^[A-Z][a-z]/.test(word) && !/^(Bagian|Direktorat|Bidang|Unit|Seksi|Kegiatan|Sektor)$/.test(word)),
+        reason: 'Bentuk terikat ditulis serangkai dengan kata yang mengikutinya.',
+        ref: 'TERIKAT'
+      },
+      {
+        cat: 'PUEBI',
+        rx: /\b(meski|walau|atau|mau|ada|kalau|andai|biar|kendati|sungguh)\s+pun\b/gi,
+        fix: (m, a) => `${a}pun`,
+        reason: 'Partikel "pun" yang menjadi bagian kata penghubung (meskipun, walaupun, ataupun, maupun, adapun, dll.) ditulis serangkai.',
+        ref: 'PARTIKEL'
+      },
+      { cat: 'PUEBI', rx: W('satu\\s+persatu'), fix: 'satu per satu', reason: 'Partikel "per" (\'demi\') ditulis terpisah.', ref: 'PARTIKEL' },
+      {
+        cat: 'PUEBI',
+        rx: /\bdi\s+([a-z]{3,})\b/gi,
+        fix: (m, w) => `di${w}`,
+        skip: (m, w) => !PASSIVE_TO_ACTIVE_DICT[('di' + w).toLowerCase()],
+        reason: 'Awalan di- (bentuk pasif) ditulis serangkai dengan kata dasarnya; hanya kata depan "di" yang ditulis terpisah.',
+        ref: 'IMBUHAN'
+      },
+      {
+        cat: 'PUEBI',
+        rx: /\bRp(?:\.\s*|\s+)(?=\d)/g,
+        fix: () => 'Rp',
+        noTrim: true,
+        reason: 'Lambang mata uang "Rp" ditulis tanpa titik dan tanpa spasi sebelum angka (contoh PUEBI: Rp5.000,00).',
+        ref: 'ANGKA'
+      },
+      { cat: 'PUEBI', rx: /(\d)\s+%/g, fix: (m, d) => `${d}%`, reason: 'Lambang persen dirapatkan dengan angkanya (contoh PUEBI: 1%).', ref: 'ANGKA' },
+      {
+        cat: 'PUEBI',
+        rx: /\bjam\s+(\d{1,2})[.:](\d{2})\b/gi,
+        fix: (m, h, mm) => `pukul ${h}.${mm}`,
+        reason: 'Penunjuk waktu memakai "pukul" ("jam" menyatakan durasi, KBBI); jam dan menit dipisah tanda titik.',
+        ref: 'ANGKA'
+      },
+      {
+        cat: 'PUEBI',
+        rx: /\b(dll|dsb|dst|tsb)\b\.?/gi,
+        fix: (m, a) => ({ dll: 'dan lain-lain', dsb: 'dan sebagainya', dst: 'dan seterusnya', tsb: 'tersebut' })[a.toLowerCase()],
+        reason: 'Singkatan umum wajib bertitik (dll., dsb.); dalam naskah dinas sebaiknya ditulis lengkap.',
+        ref: 'SINGKATAN'
+      },
+      { cat: 'PUEBI', rx: /([A-Za-z0-9)])\s+([,;])(?=\s|$)/g, fix: (m, a, p) => `${a}${p}`, noTrim: true, reason: 'Tanda koma/titik koma ditulis rapat dengan kata sebelumnya.', ref: 'TANDA_BACA' }
+    ];
+
+    // Kosakata kurasi (melengkapi KBBI V): bentuk yang lazim keliru di naskah dinas.
+    const CURATED_WORD_FIXES = {
+      // Tidak tercatat di KBBI V / kaidah morfologi
+      'merubah': ['mengubah', 'Kata dasarnya "ubah" (bukan "rubah" = hewan), sehingga meN- + ubah = mengubah.', 'KBBI'],
+      'dirubah': ['diubah', 'Kata dasarnya "ubah" (bukan "rubah").', 'KBBI'],
+      'perubah': ['pengubah', 'Kata dasarnya "ubah".', 'KBBI'],
+      'dikarenakan': ['karena', '"dikarenakan" tidak tercatat di KBBI; gunakan konjungsi "karena".', 'KBBI'],
+      'kordinasi': ['koordinasi', 'Bentuk baku KBBI: koordinasi.', 'KBBI'],
+      'pelaksanan': ['pelaksanaan', 'Salah ketik (peN-an + laksana).', 'KBBI'],
+      'perusahan': ['perusahaan', 'Salah ketik (per-an + usaha).', 'KBBI'],
+      'sekertaris': ['sekretaris', 'Bentuk baku KBBI: sekretaris.', 'KBBI'],
+      'kementrian': ['kementerian', 'Bentuk baku KBBI: kementerian.', 'KBBI'],
+      'ijin': ['izin', 'Bentuk baku KBBI: izin.', 'KBBI'],
+      'mensukseskan': ['menyukseskan', 'Fonem /s/ luluh menjadi /ny/.', 'KTSP'],
+      'mentaati': ['menaati', 'Fonem /t/ luluh menjadi /n/.', 'KTSP'],
+      'memperhatikan': null, // baku (memper- + hati + -kan); dicatat agar tidak salah tanda
+      // Gabungan kata (PUEBI II.D.3: tetap terpisah walau berawalan/berakhiran saja)
+      'bekerjasama': ['bekerja sama', 'Gabungan kata yang hanya mendapat awalan tetap ditulis terpisah.', 'GABUNGAN_PISAH'],
+      'bertandatangan': ['bertanda tangan', 'Gabungan kata yang hanya mendapat awalan tetap ditulis terpisah.', 'GABUNGAN_PISAH'],
+      'memberitahu': ['memberi tahu', 'Gabungan kata yang hanya mendapat awalan tetap ditulis terpisah.', 'GABUNGAN_PISAH'],
+      'diberitahu': ['diberi tahu', 'Gabungan kata yang hanya mendapat awalan tetap ditulis terpisah.', 'GABUNGAN_PISAH'],
+      'tindaklanjut': ['tindak lanjut', 'Gabungan kata ditulis terpisah.', 'GABUNGAN_PISAH'],
+      'ditindaklanjut': ['ditindaklanjuti', 'Konfiks di-…-i: "ditindaklanjuti".', 'GABUNGAN_PADU'],
+      'ujicoba': ['uji coba', 'Gabungan kata ditulis terpisah (KBBI: uji coba).', 'GABUNGAN_PISAH'],
+      'salahsatu': ['salah satu', 'Gabungan kata ditulis terpisah.', 'GABUNGAN_PISAH'],
+      'terimakasih': ['terima kasih', 'Gabungan kata ditulis terpisah.', 'GABUNGAN_PISAH'],
+      'garisbawah': ['garis bawah', 'Gabungan kata ditulis terpisah.', 'GABUNGAN_PISAH'],
+      'ataupun': null,
+      // Partikel pun (PUEBI II.G.2): pun ditulis terpisah selain pada konjungsi
+      'apapun': ['apa pun', 'Partikel "pun" ditulis terpisah (bukan bagian konjungsi).', 'PARTIKEL'],
+      'siapapun': ['siapa pun', 'Partikel "pun" ditulis terpisah.', 'PARTIKEL'],
+      'dimanapun': ['di mana pun', 'Kata depan "di" dan partikel "pun" ditulis terpisah.', 'PARTIKEL'],
+      'kemanapun': ['ke mana pun', 'Kata depan "ke" dan partikel "pun" ditulis terpisah.', 'PARTIKEL'],
+      'kapanpun': ['kapan pun', 'Partikel "pun" ditulis terpisah.', 'PARTIKEL'],
+      'manapun': ['mana pun', 'Partikel "pun" ditulis terpisah.', 'PARTIKEL'],
+      'satupun': ['satu pun', 'Partikel "pun" ditulis terpisah.', 'PARTIKEL'],
+      'sedikitpun': ['sedikit pun', 'Partikel "pun" ditulis terpisah.', 'PARTIKEL'],
+      // Kata depan ke (PUEBI II.F)
+      'kesana': ['ke sana', 'Kata depan "ke" ditulis terpisah.', 'KATA_DEPAN'],
+      'kesini': ['ke sini', 'Kata depan "ke" ditulis terpisah.', 'KATA_DEPAN'],
+      'kesitu': ['ke situ', 'Kata depan "ke" ditulis terpisah.', 'KATA_DEPAN'],
+      'kemana': ['ke mana', 'Kata depan "ke" ditulis terpisah.', 'KATA_DEPAN'],
+      'kedalam': ['ke dalam', 'Kata depan "ke" ditulis terpisah.', 'KATA_DEPAN'],
+      'kedepan': ['ke depan', 'Kata depan "ke" ditulis terpisah.', 'KATA_DEPAN'],
+      'kebelakang': ['ke belakang', 'Kata depan "ke" ditulis terpisah.', 'KATA_DEPAN'],
+      'keatas': ['ke atas', 'Kata depan "ke" ditulis terpisah.', 'KATA_DEPAN'],
+      'kebawah': ['ke bawah', 'Kata depan "ke" ditulis terpisah.', 'KATA_DEPAN'],
+      'kepusat': ['ke pusat', 'Kata depan "ke" ditulis terpisah.', 'KATA_DEPAN'],
+      'kedaerah': ['ke daerah', 'Kata depan "ke" ditulis terpisah.', 'KATA_DEPAN'],
+      'kekantor': ['ke kantor', 'Kata depan "ke" ditulis terpisah.', 'KATA_DEPAN'],
+      'dimana': ['di mana', 'Kata depan "di" ditulis terpisah; sebagai penghubung relatif gunakan "yang" atau "tempat".', 'KATA_DEPAN'],
+      'darimana': ['dari mana', 'Kata depan "dari" ditulis terpisah.', 'KATA_DEPAN']
+    };
+    Object.entries(PREPOSITION_DI_TYPOS).forEach(([bad, fix]) => {
+      if (!(bad in CURATED_WORD_FIXES)) {
+        CURATED_WORD_FIXES[bad] = [fix, 'Kata depan "di" ditulis terpisah dari kata yang mengikutinya.', 'KATA_DEPAN'];
+      }
+    });
+
+    const KBBI_MULTIWORD_KEYS = Object.keys(KAMUS_KBBI.nonbaku).filter(k => k.includes(' '));
+    const KBBI_MULTIWORD_RX = KBBI_MULTIWORD_KEYS.length
+      ? new RegExp(`\\b(?:${KBBI_MULTIWORD_KEYS.map(k => escapeRegExp(k).replace(/ /g, '\\s+')).join('|')})\\b`, 'gi')
+      : null;
+
+    function kbbiLink(word) {
+      return KBBI_BASE + encodeURIComponent(String(word || '').toLowerCase());
+    }
+
+    function lookupWordFix(word, opts = {}) {
+      const lower = word.toLowerCase();
+      if (lower === 'diatas' && appSettings.allowDiatas) return null;
+      if (Object.prototype.hasOwnProperty.call(CURATED_WORD_FIXES, lower)) {
+        const c = CURATED_WORD_FIXES[lower];
+        if (!c) return null;
+        return { fix: c[0], reason: c[1], ref: c[2], cat: ['KATA_DEPAN', 'PARTIKEL', 'GABUNGAN_PISAH', 'GABUNGAN_PADU'].includes(c[2]) ? 'PUEBI' : 'TYPO_KBBI' };
+      }
+      // Nama diri berhuruf kapital di tengah kalimat dan akronim tidak dicocokkan ke KBBI.
+      if (opts.isProperLike) return null;
+      if (KAMUS_KBBI.nonbaku[lower]) {
+        const fix = KAMUS_KBBI.nonbaku[lower];
+        return { fix, reason: `KBBI V mencatat "${lower}" sebagai bentuk tidak baku dari "${fix}".`, ref: 'KBBI', cat: fix.includes(' ') !== lower.includes(' ') ? 'PUEBI' : 'TYPO_KBBI', url: kbbiLink(fix) };
+      }
+      if (KAMUS_KBBI.ktsp[lower]) {
+        const fix = KAMUS_KBBI.ktsp[lower];
+        return { fix, reason: `Huruf awal kata dasar k/t/s/p luluh bila diikuti vokal; KBBI V mencatat bentuk "${fix}".`, ref: 'KTSP', cat: 'TYPO_KBBI', url: kbbiLink(fix) };
+      }
+      return null;
+    }
+
+    function isSentenceStart(text, idx) {
+      const before = text.substring(Math.max(0, idx - 12), idx);
+      const probe = idx < 12 ? '\n' + before : before;
+      return /(^|[.!?:;\n])\s*(?:\(?\d{1,2}[.)]|\(?[a-z][.)]|[-•▪*])?\s*["'(]?$/.test(probe);
+    }
+
+    // Pindai seluruh teks: kembalikan daftar temuan berbasis kaidah KBBI/PUEBI/kalimat efektif.
+    function scanLexicalIssues(text) {
+      const hits = [];
+      const covered = [];
+      const overlaps = (s, e) => covered.some(r => s < r[1] && e > r[0]);
+      const push = (h) => { hits.push(h); covered.push([h.start, h.end]); };
+
+      LEX_RULES.forEach(rule => {
+        rule.rx.lastIndex = 0;
+        let m;
+        while ((m = rule.rx.exec(text)) !== null) {
+          if (m[0].length === 0) { rule.rx.lastIndex++; continue; }
+          if (rule.skip && rule.skip(...m)) continue;
+          let fix = typeof rule.fix === 'function' ? rule.fix(...m) : rule.fix;
+          if (!fix || fix === m[0]) continue;
+          // Rangkaikan dengan kamus KBBI: "di perbaharui" -> "diperbaharui" -> "diperbarui".
+          if (/^[A-Za-z]+$/.test(String(fix).trim())) {
+            const chained = lookupWordFix(String(fix).trim());
+            if (chained && chained.fix) fix = chained.fix;
+          }
+          const lead = rule.noTrim ? 0 : m[0].length - m[0].trimStart().length;
+          const start = m.index + lead;
+          const end = rule.noTrim ? m.index + m[0].length : m.index + m[0].trimEnd().length;
+          if (overlaps(start, end)) continue;
+          push({ cat: rule.cat, start, end, excerpt: text.substring(start, end), fix: matchCase(m[0].trim(), String(fix)), reason: rule.reason, ref: rule.ref });
+        }
+      });
+
+      if (KBBI_MULTIWORD_RX) {
+        KBBI_MULTIWORD_RX.lastIndex = 0;
+        let m;
+        while ((m = KBBI_MULTIWORD_RX.exec(text)) !== null) {
+          if (overlaps(m.index, m.index + m[0].length)) continue;
+          const info = lookupWordFix(m[0].replace(/\s+/g, ' '));
+          if (!info) continue;
+          push({ cat: info.cat, start: m.index, end: m.index + m[0].length, excerpt: m[0], fix: matchCase(m[0], info.fix), reason: info.reason, ref: info.ref, url: info.url });
+        }
+      }
+
+      const wordRx = /[A-Za-z]+(?:-[A-Za-z]+)*/g;
+      let wm;
+      while ((wm = wordRx.exec(text)) !== null) {
+        const w = wm[0];
+        if (w.length < 4) continue;
+        const isAcronym = w.length > 1 && w === w.toUpperCase();
+        const isCapital = /^[A-Z]/.test(w) && !isAcronym;
+        const isProperLike = isAcronym || (isCapital && !isSentenceStart(text, wm.index));
+        if (w.toLowerCase() === 'diatas' && appSettings.ndRefStyle === 'diatas' &&
+            /perihal\s+tersebut\s+$/i.test(text.substring(Math.max(0, wm.index - 20), wm.index))) continue;
+        const info = lookupWordFix(w, { isProperLike });
+        if (!info) continue;
+        if (overlaps(wm.index, wm.index + w.length)) continue;
+        push({ cat: info.cat, start: wm.index, end: wm.index + w.length, excerpt: w, fix: matchCase(w, info.fix), reason: info.reason, ref: info.ref, url: info.url });
+      }
+      return hits.sort((a, b) => a.start - b.start);
+    }
+
+    // Terapkan seluruh kaidah KBBI/PUEBI/kalimat efektif pada satu klausa (untuk usulan kalimat).
+    function applyLexicalRules(text) {
+      const hits = scanLexicalIssues(text);
+      let out = '';
+      let cursor = 0;
+      hits.forEach(h => {
+        if (h.start < cursor) return;
+        out += text.substring(cursor, h.start) + h.fix;
+        cursor = h.end;
+      });
+      out += text.substring(cursor);
+      return out;
+    }
+
+    function describeRujukan(refKey) {
+      return RUJUKAN[refKey] || { label: refKey || '', url: null };
+    }
 
     /* =========================================================================
        6. EVALUATOR PALET WARNA NETRAL EKSEKUTIF (MODE PAPARAN)
@@ -2419,6 +2724,15 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       return s.charAt(0).toLowerCase() + s.slice(1);
     }
 
+    // Padanan positif untuk "tidak + adjektiva" (Aturan #3: kalimat positif/deklaratif).
+    const TIDAK_ANTONIM = {
+      'benar': 'keliru', 'tepat': 'kurang tepat', 'lengkap': 'kurang lengkap', 'jelas': 'kurang jelas',
+      'akurat': 'kurang akurat', 'optimal': 'kurang optimal', 'efektif': 'kurang efektif', 'efisien': 'kurang efisien',
+      'maksimal': 'kurang maksimal', 'memadai': 'kurang memadai', 'cukup': 'kurang', 'valid': 'kurang valid',
+      'konsisten': 'kurang konsisten', 'lancar': 'tersendat', 'setuju': 'menolak', 'aktif': 'nonaktif',
+      'mungkin': 'mustahil', 'patuh': 'lalai', 'teliti': 'kurang teliti', 'sinkron': 'kurang selaras'
+    };
+
     function applyLexicalAndAffixCleanups(clause, options = {}) {
       let s = clause;
 
@@ -2436,29 +2750,9 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
         }
       );
 
-      REDUNDANT_DICTIONARY.forEach(item => {
-        const rx = new RegExp(`\\b${escapeRegExp(item.bad)}\\b`, 'gi');
-        s = s.replace(rx, (m) => matchCase(m, item.fix));
-      });
-      s = s.replace(/\bsangat\s+([a-zA-Z-]+)\s+sekali\b/gi, (_, adj) => `sangat ${adj}`);
-      s = s.replace(/\bhanya\s+([a-zA-Z0-9-]+(?:\s+[a-zA-Z0-9-]+)?)\s+saja\b/gi, (_, mid) => `hanya ${mid}`);
-      s = s.replace(/\bsaling\s+([a-zA-Z-]+)\s+satu\s+sama\s+lain\b/gi, (_, v) => `saling ${v}`);
-      s = s.replace(/\bmasing-masing\s+([a-zA-Z-]+)\s+sendiri\b/gi, (_, n) => `setiap ${n}`);
-      s = s.replace(/,\s*di\s+mana\b/gi, ' yang');
+      // Kaidah KBBI V, PUEBI, dan kalimat efektif (redundansi, kata tidak baku, ejaan).
       s = s.replace(/\bruang\s+di\s+mana\s+([a-zA-Z0-9\s]+?)\s+(?:digelar|dilaksanakan|diadakan)\b/gi, 'ruang tempat pelaksanaan $1');
-
-      const activeTypos = [...KBBI_TYPO_DICTIONARY];
-      if (!appSettings.allowDiatas) activeTypos.push({ bad: 'diatas', fix: 'di atas' });
-      activeTypos.forEach(item => {
-        const rx = new RegExp(`\\b${escapeRegExp(item.bad)}\\b`, 'gi');
-        s = s.replace(rx, (m, offset, fullStr) => {
-          const windowBefore = fullStr.substring(Math.max(0, offset - 20), offset);
-          if (item.bad === 'diatas' && /perihal\s+tersebut\s+$/i.test(windowBefore) && appSettings.ndRefStyle === 'diatas') {
-            return m;
-          }
-          return matchCase(m, item.fix);
-        });
-      });
+      s = applyLexicalRules(s);
 
       if (Array.isArray(appSettings.customBanned)) {
         appSettings.customBanned.forEach(entry => {
@@ -2480,14 +2774,18 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       s = s.replace(/\b(?:kapanpun|kapan\s+pun)\b/gi, (m) => matchCase(m, 'setiap waktu'));
       s = s.replace(/\b(?:dimanapun|di\s+mana\s+pun)\b/gi, (m) => matchCase(m, 'di seluruh lokasi'));
       s = s.replace(/\bbelum\s+satu\s+pun\s+([a-zA-Z\s]+?)\s+yang\s+/gi, 'seluruh $1 perlu segera ');
-      s = s.replace(/\s+\bpun\b/gi, '');
+      s = s.replace(/\b(?:kalaupun|andaipun)\b/gi, (m) => matchCase(m, 'jika'));
+      s = s.replace(/\bsungguhpun\b/gi, (m) => matchCase(m, 'meskipun'));
+      // "pun" bermakna 'juga' -> "juga"; "satu/sedikit pun" (penegas negasi) -> dipangkas.
+      s = s.replace(/\b(satu|sedikit|sekali)\s+pun\b/gi, '$1');
+      s = s.replace(/\b([A-Za-z]+(?:\s+(?:ini|itu))?)\s+pun\b/g, (m, w) => `${w} juga`);
 
       s = s.replace(
         /\b(?:sehubungan\s+dengan|berkaitan\s+dengan|menyusul)\s+(?:telah\s+|sudah\s+)?(di[a-z]{3,}(?:kan|i))nya\s+([^,.;!?]+),/gi,
         (_, passVerb, objPhrase) => {
           const actVerb = convertPassiveVerbToActive(passVerb) || 'melaksanakan';
           const ag = options.subject || appSettings.defaultSubject || 'Tim';
-          return `Setelah ${ag} ${actVerb} ${objPhrase.trim()},`;
+          return `Setelah ${lowercaseFirstIfCommon(ag)} ${actVerb} ${objPhrase.trim()},`;
         }
       );
       s = s.replace(
@@ -2495,15 +2793,21 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
         (_, passVerb, objPhrase) => {
           const actVerb = convertPassiveVerbToActive(passVerb) || 'menetapkan';
           const ag = options.subject || appSettings.defaultSubject || 'Unit Kerja';
-          return `Sejak ${ag} ${actVerb} ${objPhrase.trim()},`;
+          return `Sejak ${lowercaseFirstIfCommon(ag)} ${actVerb} ${objPhrase.trim()},`;
         }
       );
 
+      s = s.replace(/,\s*misalnya\b/gi, ', seperti');
+      s = s.replace(/\b(karena|dengan|akibat|atas|terhadap|terkait|untuk|bagi|tanpa|tentang|mengenai)\s+adanya\b/gi, '$1');
+      s = s.replace(/\badanya\b/gi, (m) => matchCase(m, 'keberadaan'));
       TRANSITION_NYA_REPLACEMENTS.forEach(rule => {
-        const rx = new RegExp(`\\b${escapeRegExp(rule.bad)}\\b`, 'gi');
-        s = s.replace(rx, (m) => rule.fix ? matchCase(m, rule.fix) : '');
+        const rx = new RegExp(`\\b${escapeRegExp(rule.bad)}\\b,?`, 'gi');
+        s = s.replace(rx, (m) => {
+          if (!rule.fix) return '';
+          const comma = m.endsWith(',') ? ',' : '';
+          return matchCase(m, rule.fix) + comma;
+        });
       });
-      s = s.replace(/\bdengan\s+adanya\b/gi, (m) => matchCase(m, 'melalui kehadiran'));
       s = s.replace(/\b(me[a-z]{3,}(?:kan|i))nya\b/gi, (_, activeV) => `${activeV} hal dimaksud`);
 
       s = s.replace(/\b([a-zA-Z]{3,})nya\b/g, (fullWord, stem) => {
@@ -2536,16 +2840,23 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       s = s.replace(/\bbagaimana\s+(mekanisme|tata\s+cara|langkah|prosedur|proses)\b/gi, '$1');
       s = s.replace(/\bmengapa\s+/gi, 'pertimbangan ');
 
+      // "tidak/bukan hanya A, tetapi juga B" -> "A dan B"; "bukan A, melainkan B" -> "merupakan B".
+      s = s.replace(/\b(?:tidak|bukan)\s+(?:hanya|saja|sekadar)\s+([^,.;!?]+?),?\s+(?:tetapi|melainkan|namun)\s+(?:juga\s+)?([^,.;!?]+)/gi, (_, a, b) => {
+        const isVerbal = /^(me|ber|di|ter|per)[a-z]{3,}/i.test(a.trim());
+        return `${isVerbal ? '' : 'mencakup '}${a.trim()} dan ${b.trim()}`;
+      });
+      s = s.replace(/\bbukan\s+([^,.;!?]+?),?\s+melainkan\s+([^,.;!?]+)/gi, (_, a, b) => `merupakan ${b.trim()}`);
       s = s.replace(/\bdilarang\s+(?:untuk\s+)?menunda\b/gi, 'wajib segera melaksanakan');
       s = s.replace(/\bdilarang\s+/gi, 'wajib menghindari ');
       s = s.replace(/\bjangan\s+/gi, 'harap menghindari ');
       s = s.replace(/\btidak\s+terlambat\b/gi, 'tepat waktu dalam');
-      s = s.replace(/\btidak\s+lengkap\b/gi, 'perlu dilengkapi');
+      Object.entries(TIDAK_ANTONIM).forEach(([adj, pos]) => {
+        s = s.replace(new RegExp(`\\btidak\\s+${adj}\\b`, 'gi'), (m) => matchCase(m, pos));
+      });
       s = s.replace(/\btidak\s+hadir\b/gi, 'berhalangan hadir');
       s = s.replace(/\btidak\s+sesuai\b/gi, 'perlu penyesuaian');
       s = s.replace(/\btidak\s+segera\b/gi, 'terlambat');
-      s = s.replace(/\btanpa\s+menunggu\b/gi, 'lebih awal dari');
-      s = s.replace(/\bbukan\s+([^,.;!?]+?)\s+melainkan\s+([^,.;!?]+)/gi, 'berupa $2 secara spesifik');
+      s = s.replace(/\btanpa\s+menunggu\b/gi, 'sebelum');
 
       return s
         .replace(/\s+,/g, ',')
@@ -2669,10 +2980,33 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
 
       let frontKeterangan = '';
       let workingCore = clause;
-      const commaMatch = clause.match(/^((?:Pada|Dalam|Melalui|Berdasarkan|Guna|Untuk|Setelah|Sebelum|Sejak|Menindaklanjuti|Menunjuk|Sesuai|Secara)[^,]{2,110}),\s*([\s\S]+)$/i);
+      const commaMatch = clause.match(/^((?:Pada|Dalam|Melalui|Berdasarkan|Guna|Untuk|Setelah|Sebelum|Sejak|Menindaklanjuti|Menunjuk|Sesuai|Secara|Paling\s+lambat|Agar|Supaya|Karena|Sebab|Oleh\s+karena\s+itu|Oleh\s+sebab\s+itu|Dengan\s+demikian|Selain\s+itu|Lebih\s+lanjut|Sebagai\s+contoh|Di\s+sisi\s+lain|Dalam\s+hal)(?:[^,]{0,110})),\s*([\s\S]+)$/i);
       if (commaMatch) {
         frontKeterangan = commaMatch[1].trim();
         workingCore = commaMatch[2].trim();
+      } else {
+        // Keterangan pembuka umum: segmen pertama sebelum koma yang pendek dan tanpa verba pasif,
+        // sementara verba pasif berada di induk kalimat.
+        const firstComma = clause.indexOf(',');
+        if (firstComma > 0) {
+          const head = clause.substring(0, firstComma);
+          const tail = clause.substring(firstComma + 1).trim();
+          const headHasPassive = head.split(/\s+/).some(t => isDetectedPassiveVerb(t.replace(/[^a-zA-Z]/g, '')));
+          const tailHasPassive = tail.split(/\s+/).some(t => isDetectedPassiveVerb(t.replace(/[^a-zA-Z]/g, '')));
+          if (!headHasPassive && tailHasPassive && countWords(head) <= 10) {
+            frontKeterangan = head.trim();
+            workingCore = tail;
+          }
+        }
+      }
+      // Anak kalimat pembuka yang juga pasif ("Agar laporan disusun ...") ikut diaktifkan.
+      const subordM = frontKeterangan.match(/^(Agar|Supaya|Karena|Sebab|Setelah|Sebelum|Sejak)\s+([\s\S]+)$/i);
+      if (subordM && subordM[2].split(/\s+/).some(t => isDetectedPassiveVerb(t.replace(/[^a-zA-Z]/g, '')))) {
+        const innerRes = transformClausePassiveToActiveSPOK(subordM[2], subjFallback);
+        if (innerRes.text && innerRes.text !== subordM[2]) {
+          frontKeterangan = `${subordM[1]} ${lowercaseFirstIfCommon(innerRes.text)}`;
+          if (innerRes.injectedAgent) injectedAgent = true;
+        }
       }
 
       const tokens = workingCore.split(/\s+/);
@@ -2700,6 +3034,21 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
         }
 
         const patientTokens = tokens.slice(0, modalStart);
+
+        // Predikat setara: "laporan kurang lengkap dan perlu ditindaklanjuti oleh X"
+        // -> "laporan kurang lengkap sehingga X perlu menindaklanjuti laporan tersebut".
+        const lastPatient = (patientTokens[patientTokens.length - 1] || '').toLowerCase().replace(/[^a-z]/g, '');
+        if (patientTokens.length > 2 && ['dan', 'serta', 'lalu', 'kemudian', 'sehingga'].includes(lastPatient)) {
+          const preClause = patientTokens.slice(0, -1).join(' ').replace(/,\s*$/, '');
+          const headNoun = preClause.split(/\s+/)[0].toLowerCase();
+          const subRes = transformClausePassiveToActiveSPOK(`${headNoun} tersebut ${tokens.slice(modalStart).join(' ')}`, subjFallback);
+          const leadFront = frontKeterangan ? `${frontKeterangan}, ` : '';
+          const preCased = frontKeterangan ? lowercaseFirstIfCommon(preClause) : capitalizeFirstLetter(preClause);
+          return {
+            text: `${leadFront}${preCased} sehingga ${lowercaseFirstIfCommon(subRes.text)}`.replace(/\s{2,}/g, ' ').trim(),
+            injectedAgent: injectedAgent || subRes.injectedAgent
+          };
+        }
         let modalPhrase = tokens.slice(modalStart, passIdx).join(' ');
         modalPhrase = modalPhrase
           .replace(/\btidak\s+segera\b/i, 'terlambat')
@@ -2772,6 +3121,9 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
         }
       }
 
+      if (frontKeterangan && injectedAgent) {
+        return { text: `${frontKeterangan}, ${workingCore}`, injectedAgent };
+      }
       return { text: clause, injectedAgent: false };
     }
 
@@ -2873,7 +3225,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       body = capitalizeFirstLetter(body)
         .replace(/\s+,/g, ',')
         .replace(/\s{2,}/g, ' ')
-        .replace(/[,;:\s]+$/, '')
+        .replace(/[,;:.\s]+$/, '')
         .trim();
 
       const finalSentence = `${prefix}${body}.`;
@@ -3037,61 +3389,31 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
           }
         }
 
-        REDUNDANT_DICTIONARY.forEach(item => {
-          const rx = new RegExp(`\\b${escapeRegExp(item.bad)}\\b`, 'gi');
-          let m;
-          while ((m = rx.exec(text)) !== null) {
-            addTokenFinding({
-              category: 'REDUNDAN',
-              badgeLabel: 'Redundan',
-              severity: 'critical',
-              hlClass: 'hl-critical',
-              start: m.index,
-              end: m.index + m[0].length,
-              excerpt: m[0]
-            });
-          }
-        });
-
-        [
-          /\bsangat\s+[a-zA-Z-]+\s+sekali\b/gi,
-          /\bhanya\s+[a-zA-Z0-9-]+(?:\s+[a-zA-Z0-9-]+)?\s+saja\b/gi,
-          /\bsaling\s+[a-zA-Z-]+\s+satu\s+sama\s+lain\b/gi,
-          /\bmasing-masing\s+[a-zA-Z-]+\s+sendiri\b/gi,
-          /,\s*di\s+mana\b/gi
-        ].forEach(rx => {
-          let m;
-          while ((m = rx.exec(text)) !== null) {
-            addTokenFinding({
-              category: 'REDUNDAN',
-              badgeLabel: 'Redundan',
-              severity: 'critical',
-              hlClass: 'hl-critical',
-              start: m.index,
-              end: m.index + m[0].length,
-              excerpt: m[0].trim()
-            });
-          }
-        });
-
-        const activeTypos = [...KBBI_TYPO_DICTIONARY];
-        if (!appSettings.allowDiatas) activeTypos.push({ bad: 'diatas', fix: 'di atas' });
-
-        activeTypos.forEach(item => {
-          const rx = new RegExp(`\\b${escapeRegExp(item.bad)}\\b`, 'gi');
-          let m;
-          while ((m = rx.exec(text)) !== null) {
-            if (isInsideExcluded(m.index, m.index + m[0].length)) continue;
-            addTokenFinding({
-              category: 'TYPO_KBBI',
-              badgeLabel: `KBBI (${item.bad} -> ${item.fix})`,
-              severity: 'warning',
-              hlClass: 'hl-typo',
-              start: m.index,
-              end: m.index + m[0].length,
-              excerpt: m[0]
-            });
-          }
+        const LEX_CAT_STYLE = {
+          REDUNDAN: { severity: 'critical', hlClass: 'hl-critical' },
+          TYPO_KBBI: { severity: 'warning', hlClass: 'hl-typo' },
+          PUEBI: { severity: 'warning', hlClass: 'hl-typo' }
+        };
+        scanLexicalIssues(text).forEach(hit => {
+          if (hit.cat !== 'REDUNDAN' && isInsideExcluded(hit.start, hit.end)) return;
+          const rj = describeRujukan(hit.ref);
+          const shortRef = hit.ref === 'KBBI' || hit.ref === 'KTSP' ? 'KBBI' : (hit.cat === 'PUEBI' ? 'PUEBI' : 'Efektif');
+          const badgeLabel = hit.cat === 'REDUNDAN'
+            ? (hit.ref === 'VERBA' ? 'Kalimat Efektif • Verba Lugas' : hit.ref === 'KONJUNGSI' ? 'Kalimat Efektif • Konjungsi Ganda' : 'Redundan')
+            : `${shortRef} (${hit.excerpt.toLowerCase()} → ${hit.fix.trim().toLowerCase()})`;
+          addTokenFinding({
+            category: hit.cat,
+            badgeLabel,
+            severity: LEX_CAT_STYLE[hit.cat].severity,
+            hlClass: LEX_CAT_STYLE[hit.cat].hlClass,
+            start: hit.start,
+            end: hit.end,
+            excerpt: hit.excerpt,
+            fix: hit.fix.trim(),
+            reason: hit.reason,
+            refLabel: rj.label,
+            refUrl: hit.url || rj.url
+          });
         });
 
         const coveredNya = [];
@@ -3107,7 +3429,11 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
               hlClass: 'hl-affix',
               start: m.index,
               end: m.index + m[0].length,
-              excerpt: m[0]
+              excerpt: m[0],
+              fix: rule.fix ? matchCase(m[0], rule.fix) : '',
+              reason: rule.fix ? 'Arahan pimpinan menghindari akhiran -nya; dipakai padanan yang setara maknanya.' : 'Kata penegas yang tidak menambah makna; dapat dihapus.',
+              refLabel: 'Arahan Pimpinan (-nya)',
+              refUrl: null
             });
           }
         });
@@ -3437,7 +3763,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
           tf.start < sent.end
         );
 
-        if (isHeader && !sentTokens.some(t => t.category === 'TYPO_KBBI' || t.category === 'REDUNDAN')) {
+        if (isHeader && !sentTokens.some(t => t.category === 'TYPO_KBBI' || t.category === 'REDUNDAN' || t.category === 'PUEBI')) {
           return;
         }
 
@@ -3619,7 +3945,8 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       { key: 'IMBUHAN', label: 'Imbuhan -nya / -pun' },
       { key: 'ATURAN_PIMPINAN', label: '10 Aturan Pimpinan' },
       { key: 'REDUNDAN', label: 'Redundan' },
-      { key: 'TYPO_KBBI', label: 'Typo / KBBI' },
+      { key: 'TYPO_KBBI', label: 'Kata Baku (KBBI)' },
+      { key: 'PUEBI', label: 'Ejaan (PUEBI)' },
       { key: 'KUSTOM', label: 'Kamus Kustom' }
     ];
 
@@ -3883,6 +4210,8 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
               <div class="text-xs text-slate-800 leading-relaxed">${origHighlighted}</div>
             </div>
 
+            ${renderReasonList(card.tokensInSentence)}
+
             <div class="p-2.5 rounded-lg bg-amber-50/75 border border-amber-300/90">
               <div class="flex items-center justify-between gap-2 mb-1">
                 <div class="flex items-center gap-1.5 text-[11px] font-bold text-amber-950">
@@ -3915,6 +4244,30 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
           </div>
         `;
       }).join('');
+    }
+
+    function renderReasonList(tokens) {
+      const seen = new Set();
+      const items = (tokens || []).filter(t => t.reason).filter(t => {
+        const k = `${t.excerpt.toLowerCase()}|${t.fix}`;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+      if (!items.length) return '';
+      return `
+            <div class="p-2.5 rounded-lg bg-sky-50/70 border border-sky-200 mb-2.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-900 mb-1">Dasar Perbaikan (KBBI / PUEBI / Kalimat Efektif):</div>
+              <ul class="space-y-1">
+                ${items.slice(0, 8).map(t => `
+                  <li class="text-[11px] text-slate-800 leading-snug">
+                    <span class="line-through decoration-red-400 text-slate-500">${escapeHtml(t.excerpt.length > 40 ? t.excerpt.substring(0, 40) + '…' : t.excerpt)}</span>
+                    → <strong class="text-slate-900">${escapeHtml(t.fix || '(dihapus)')}</strong>.
+                    ${escapeHtml(t.reason)}
+                    <span class="text-sky-900">[${t.refUrl ? `<a href="${escapeHtml(t.refUrl)}" target="_blank" rel="noopener" class="underline hover:text-sky-700">${escapeHtml(t.refLabel)}</a>` : escapeHtml(t.refLabel)}]</span>
+                  </li>`).join('')}
+              </ul>
+            </div>`;
     }
 
     function focusFindingCard(cardId) {
@@ -4688,7 +5041,6 @@ WAJIB PATUHI ATURAN MUTLAK BERIKUT:
     function resetDefaultSettings() {
       appSettings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
       persistSettings();
-      syncMarginInputsFromSettings();
       openSettingsModal();
       if (currentMode === 'paparan') renderSlideCards();
       reEvaluateActiveDocxLayout();
@@ -4725,7 +5077,6 @@ WAJIB PATUHI ATURAN MUTLAK BERIKUT:
        13. INISIALISASI AWAL MATAHARI AI
        ========================================================================= */
     window.addEventListener('DOMContentLoaded', () => {
-      syncMarginInputsFromSettings();
       const savedVault = loadVaultFromStorage();
       if (savedVault) document.getElementById('backup-vault-input').value = savedVault;
       loadSampleForCurrentMode();

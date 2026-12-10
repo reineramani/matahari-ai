@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Matahari AI — Asisten Pemeriksa Tata Naskah Dinas & Paparan Pra-Pimpinan</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="favicon-180.png">
+  <meta name="theme-color" content="#0F172A">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- JSZip CDN dengan Fallback Native DecompressionStream ZIP Parser di dalam script -->
@@ -639,8 +643,8 @@
           <div class="px-4 py-3.5 bg-slate-50 border-b border-slate-200">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <h3 class="text-sm font-semibold text-slate-900">Restrukturisasi Kalimat Aktif Utuh (S-P-O-K)</h3>
-                <p class="text-[11px] text-slate-500">Seluruh kesalahan dalam satu kalimat dirombak menjadi satu kalimat aktif utuh</p>
+                <h3 class="text-sm font-semibold text-slate-900">Usulan Kalimat Efektif Utuh (S-P-O-K)</h3>
+                <p class="text-[11px] text-slate-500">Seluruh temuan dalam satu kalimat dirangkum menjadi satu kalimat efektif, mengalir, dan tidak redundan</p>
               </div>
               <span id="findings-counter-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#0F172A] text-amber-400">0</span>
             </div>
@@ -716,6 +720,44 @@
           <label class="flex items-center gap-2 cursor-pointer">
             <input id="set-strict-nya" type="checkbox" class="rounded border-slate-400 text-slate-900" />
             <span class="text-xs text-slate-700">Deteksi seluruh kata berakhiran <code>"-nya"</code> umum (selain frasa klise <em>pada dasarnya/adanya/bahwasanya</em>)</span>
+          </label>
+        </div>
+
+        <!-- Kalimat Pasif -->
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+          <div class="text-xs font-semibold text-slate-800">Perlakuan Kalimat Pasif</div>
+          <p class="text-[11px] text-slate-500">Prinsip utama usulan Matahari AI: kalimat efektif, mengalir, dan tidak redundan. Kalimat pasif tetap sah bila pelakunya tidak penting atau tidak diketahui.</p>
+          <label class="flex items-start gap-2 p-2.5 rounded-lg border border-slate-300 bg-white cursor-pointer">
+            <input type="radio" name="passiveMode" value="aman" class="mt-0.5 text-slate-900" />
+            <span class="text-xs"><strong>Pertahankan pasif bila pelaku tidak disebut</strong> (disarankan). Aktifkan hanya bila pelaku jelas, mis. <em>"diselesaikan oleh petugas" → "petugas menyelesaikan"</em>.</span>
+          </label>
+          <label class="flex items-start gap-2 p-2.5 rounded-lg border border-slate-300 bg-white cursor-pointer">
+            <input type="radio" name="passiveMode" value="selalu" class="mt-0.5 text-slate-900" />
+            <span class="text-xs"><strong>Selalu ubah ke kalimat aktif</strong> dengan subjek default (perilaku lama Aturan #8).</span>
+          </label>
+        </div>
+
+        <!-- Kunci API Gemini -->
+        <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/60 space-y-2">
+          <div class="text-xs font-semibold text-slate-800">Poles Konteks via AI (Google Gemini)</div>
+          <p class="text-[11px] text-slate-600">Tombol <em>"Poles Konteks via AI"</em> aktif otomatis melalui proxy Matahari AI, tanpa perlu mengisi apa pun di sini. Kolom di bawah bersifat opsional: isi kunci API pribadi bila ingin memakai kuota sendiri (kunci hanya disimpan di peramban ini dan dikirim langsung ke Google), atau URL proxy lain. Kunci gratis dapat dibuat di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="underline text-amber-800">Google AI Studio</a>.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div class="sm:col-span-2">
+              <label for="set-gemini-key" class="block text-[11px] font-semibold text-slate-700 mb-1">Kunci API pribadi (opsional)</label>
+              <input id="set-gemini-key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono focus:border-slate-700 focus:outline-none" />
+            </div>
+            <div>
+              <label for="set-gemini-model" class="block text-[11px] font-semibold text-slate-700 mb-1">Model</label>
+              <input id="set-gemini-model" type="text" spellcheck="false" placeholder="gemini-3.8-flash" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono focus:border-slate-700 focus:outline-none" />
+            </div>
+          </div>
+          <div>
+            <label for="set-ai-proxy" class="block text-[11px] font-semibold text-slate-700 mb-1">URL proxy AI (opsional)</label>
+            <input id="set-ai-proxy" type="url" spellcheck="false" placeholder="Kosongkan untuk memakai proxy bawaan" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono focus:border-slate-700 focus:outline-none" />
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="set-gemini-show" type="checkbox" onchange="document.getElementById('set-gemini-key').type = this.checked ? 'text' : 'password'" class="rounded border-slate-400 text-slate-900" />
+            <span class="text-[11px] text-slate-600">Tampilkan kunci</span>
           </label>
         </div>
 
@@ -827,7 +869,7 @@
         <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><strong>5. Anti-Copas Naskah Kajian:</strong> Draf ND kajian wajib memparafrase/mensintesis kalimat asli kajian.</div>
         <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><strong>6 &amp; 7. Paparan Presisi, Brankas Jaga-Jaga, Anti-Bold (&le;15%), &amp; Warna Netral:</strong> Materi tambahan disimpan di Brankas/Hidden Slide; hindari warna-warni mencolok.</div>
         <div class="p-3 rounded-lg bg-sky-50 border border-sky-200"><strong>Sumber Rujukan:</strong> KBBI Edisi V dari dataset <a class="underline" href="https://github.com/baguskto/kbbi-api" target="_blank" rel="noopener">github.com/baguskto/kbbi-api</a> (hak cipta data pada Badan Pengembangan dan Pembinaan Bahasa; nonkomersial) dan PUEBI Daring <a class="underline" href="https://ivanlanin.github.io/puebi/" target="_blank" rel="noopener">ivanlanin.github.io/puebi</a> (<a class="underline" href="https://github.com/ivanlanin/puebi" target="_blank" rel="noopener">github.com/ivanlanin/puebi</a>). Kamus disimpan di <code>data/kamus-kbbi.js</code> sehingga pemeriksaan tetap berjalan tanpa internet.</div>
-        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><strong>8, 9 &amp; 10. Kalimat Aktif (me-), Bersubjek Jelas, Ringkas (&le;22 kata), &amp; Batas "tersebut":</strong> Konversi usulan verba pasif (<em>di-</em>) ke aktif (<em>me-</em>), cegah kehilangan Subjek akibat preposisi awal kalimat, dan batasi kata <em>"tersebut"</em> maks 1 kali per paragraf.</div>
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><strong>8, 9 &amp; 10. Kalimat Efektif, Mengalir, Tidak Redundan, Bersubjek Jelas, Ringkas (&le;22 kata), &amp; Batas "tersebut":</strong> Prinsip utama usulan perbaikan. Verba pasif (<em>di-</em>) diaktifkan hanya bila pelakunya disebut (<em>"diselesaikan oleh petugas" → "petugas menyelesaikan"</em>); kalimat pasif tanpa pelaku tetap pasif agar makna tidak bergeser (dapat diubah di Pengaturan). Nominalisasi bertele-tele dipadatkan (<em>"dilakukan pemeriksaan terhadap" → "diperiksa"</em>), Subjek dijaga dari preposisi awal kalimat, dan kata <em>"tersebut"</em> maks 1 kali per paragraf.</div>
       </div>
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
         <button onclick="closeRulesReferenceModal()" class="px-4 py-1.5 rounded-lg bg-[#0F172A] text-white text-xs font-semibold">Tutup</button>
@@ -852,11 +894,19 @@
 
     const SUBJECT_CHOICES = ['Kami', 'Tim', 'Unit Kerja', 'Seksi Terkait', 'Direktorat', 'Petugas'];
 
+    // URL Cloudflare Worker yang menyimpan kunci Gemini sebagai secret (lihat worker/README.md).
+    // Bila terisi, "Poles Konteks via AI" langsung aktif tanpa perlu mengisi Pengaturan.
+    const MATAHARI_AI_PROXY_URL = 'https://matahari-ai-gemini.reinerpras.workers.dev';
+
     const DEFAULT_SETTINGS = {
       ndRefStyle: 'di atas',
       allowDiatas: false,
       strictNya: true,
       defaultSubject: 'Kami',
+      passiveMode: 'aman',
+      geminiApiKey: '',
+      geminiModel: 'gemini-3.8-flash',
+      aiProxyUrl: '',
       maxWordsND: 24,
       maxWordsSlide: 16,
       maxBoldPct: 15,
@@ -1654,6 +1704,33 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       'dilingkungan': 'di lingkungan'
     };
 
+    // Kebalikan nominalisasi untuk kalimat pasif: "dilakukan pemeriksaan terhadap" -> "diperiksa".
+    const NOMINAL_TO_PASSIVE_MAP = {
+      'pemeriksaan': 'diperiksa', 'evaluasi': 'dievaluasi', 'penilaian': 'dinilai', 'pengawasan': 'diawasi',
+      'pemantauan': 'dipantau', 'monitoring': 'dipantau', 'penyusunan': 'disusun', 'pembuatan': 'dibuat',
+      'pembaruan': 'diperbarui', 'pembaharuan': 'diperbarui', 'pemutakhiran': 'dimutakhirkan', 'perbaikan': 'diperbaiki',
+      'penyempurnaan': 'disempurnakan', 'pembahasan': 'dibahas', 'verifikasi': 'diverifikasi', 'validasi': 'divalidasi',
+      'rekonsiliasi': 'direkonsiliasi', 'penelitian': 'diteliti', 'analisis': 'dianalisis', 'analisa': 'dianalisis',
+      'pengkajian': 'dikaji', 'penelaahan': 'ditelaah', 'sosialisasi': 'disosialisasikan', 'koordinasi': 'dikoordinasikan',
+      'konfirmasi': 'dikonfirmasi', 'klarifikasi': 'diklarifikasi', 'pengecekan': 'dicek', 'pengujian': 'diuji',
+      'uji coba': 'diujicobakan', 'pengumpulan': 'dikumpulkan', 'penghimpunan': 'dihimpun', 'pengolahan': 'diolah',
+      'pemetaan': 'dipetakan', 'peninjauan': 'ditinjau', 'penagihan': 'ditagih', 'pencairan': 'dicairkan',
+      'penyaluran': 'disalurkan', 'pendistribusian': 'didistribusikan', 'pengiriman': 'dikirimkan', 'penyampaian': 'disampaikan',
+      'pelaporan': 'dilaporkan', 'pencatatan': 'dicatat', 'pendataan': 'didata', 'pengarsipan': 'diarsipkan',
+      'penandatanganan': 'ditandatangani', 'pengesahan': 'disahkan', 'penetapan': 'ditetapkan', 'penerbitan': 'diterbitkan',
+      'pencabutan': 'dicabut', 'pembatalan': 'dibatalkan', 'penyesuaian': 'disesuaikan', 'pelaksanaan': 'dilaksanakan',
+      'penerapan': 'diterapkan', 'pemberlakuan': 'diberlakukan', 'implementasi': 'diimplementasikan', 'perubahan': 'diubah',
+      'peningkatan': 'ditingkatkan', 'pengembangan': 'dikembangkan', 'penanganan': 'ditangani', 'penyelesaian': 'diselesaikan',
+      'pembinaan': 'dibina', 'pendampingan': 'didampingi', 'pelatihan': 'dilatih', 'pengendalian': 'dikendalikan',
+      'penyelidikan': 'diselidiki', 'penghitungan': 'dihitung', 'perhitungan': 'dihitung', 'pembayaran': 'dibayar',
+      'penyetoran': 'disetorkan', 'pemungutan': 'dipungut', 'pemotongan': 'dipotong', 'penghapusan': 'dihapus',
+      'penundaan': 'ditunda', 'pengembalian': 'dikembalikan', 'penggantian': 'diganti', 'penataan': 'ditata',
+      'pengelolaan': 'dikelola', 'pengaturan': 'diatur', 'pengukuran': 'diukur', 'pengusulan': 'diusulkan',
+      'pembentukan': 'dibentuk', 'penguatan': 'diperkuat', 'percepatan': 'dipercepat', 'perluasan': 'diperluas',
+      'penilikan': 'ditilik', 'identifikasi': 'diidentifikasi', 'investigasi': 'diinvestigasi', 'inventarisasi': 'diinventarisasi',
+      'optimalisasi': 'dioptimalkan', 'digitalisasi': 'didigitalkan'
+    };
+
     const PASSIVE_TO_ACTIVE_DICT = {
       'dilakukan': 'melakukan',
       'dilaksanakan': 'melaksanakan',
@@ -1973,6 +2050,10 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       'pencabutan': 'mencabut',
       'pembatalan': 'membatalkan',
       'penyesuaian': 'menyesuaikan',
+      'pelaksanaan': 'melaksanakan',
+      'penerapan': 'menerapkan',
+      'pemberlakuan': 'memberlakukan',
+      'implementasi': 'mengimplementasikan',
       'perubahan': 'mengubah',
       'peningkatan': 'meningkatkan',
       'pengembangan': 'mengembangkan',
@@ -2070,6 +2151,9 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
     // Kata/frasa berakhiran -nya yang lazim di naskah dinas beserta padanan tanpa -nya
     // yang maknanya setara (bukan sekadar "X tersebut"). Urutan: frasa panjang lebih dulu.
     const TRANSITION_NYA_REPLACEMENTS = [
+      { bad: 'di antaranya', fix: 'antara lain' },
+      { bad: 'diantaranya', fix: 'antara lain' },
+      { bad: 'antaranya', fix: 'antara lain' },
       { bad: 'selambat-lambatnya', fix: 'paling lambat' },
       { bad: 'secepat-cepatnya', fix: 'segera' },
       { bad: 'sekurang-kurangnya', fix: 'paling sedikit' },
@@ -2348,6 +2432,13 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       },
       {
         cat: 'REDUNDAN',
+        rx: new RegExp(`\\b(?:dilakukan|dilaksanakan|diadakan)\\s+(${Object.keys(NOMINAL_TO_PASSIVE_MAP).sort((a, b) => b.length - a.length).join('|').replace(/ /g, '\\s+')})(?:\\s+(?:terhadap|atas))?\\b`, 'gi'),
+        fix: (m, n) => NOMINAL_TO_PASSIVE_MAP[n.toLowerCase().replace(/\s+/g, ' ')],
+        reason: '"dilakukan/dilaksanakan + nomina" bertele-tele; cukup verba pasif langsung (kalimat tetap pasif, makna utuh).',
+        ref: 'VERBA'
+      },
+      {
+        cat: 'REDUNDAN',
         rx: /\b(?:melakukan|mengadakan)\s+(kunjungan)\s+ke\b/gi,
         fix: () => 'berkunjung ke',
         reason: 'Verba + nomina bertele-tele; gunakan verba langsung.',
@@ -2399,7 +2490,8 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
         cat: 'PUEBI',
         rx: /\b(antar|pasca|non|sub|multi|pra|semi|purna|ekstra|intra|supra|ultra|kontra|anti|swa)\s+([A-Za-z][A-Za-z]{2,})\b(?!-)/g,
         fix: (m, pre, word) => (/^[A-Z]/.test(word) ? `${pre}-${word}` : `${pre}${word}`),
-        skip: (m, pre, word) => /^(dan|atau|yang|dari|untuk|dengan|pada|dalam|ini|itu|jemput|esa|serta|maupun)$/i.test(word),
+        skip: (m, pre, word) => /^(dan|atau|yang|dari|untuk|dengan|pada|dalam|ini|itu|jemput|esa|serta|maupun)$/i.test(word) ||
+          (/^di[a-z]{4,}/i.test(word) && isDetectedPassiveVerb(word.replace(/nya$/i, ''))),
         reason: 'Bentuk terikat (antar-, pasca-, non-, sub-, multi-, dsb.) ditulis serangkai; diberi tanda hubung bila kata berikutnya berhuruf kapital.',
         ref: 'TERIKAT'
       },
@@ -2733,6 +2825,60 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       'mungkin': 'mustahil', 'patuh': 'lalai', 'teliti': 'kurang teliti', 'sinkron': 'kurang selaras'
     };
 
+    function shortenNdReference(text) {
+      return text.replace(
+        /\b(ND-[0-9A-Za-z.-]+\/[A-Za-z0-9./-]+\/[0-9]{4})\s+(?:tentang|perihal|hal)\s+([^\n.,;!?]+?)(?=,\s*|\s+(?:serta|dan\s+memperhatikan|tanggal\s+\d|bersama\s+ini|kami|tim)\b|$)/gi,
+        (full, ndNum, tail) => {
+          if (/^tersebut\s+di\s*atas\b/i.test(tail.trim())) return full;
+          if (countWords(tail) > 3) return `${ndNum} perihal tersebut ${appSettings.ndRefStyle}`;
+          return full;
+        }
+      );
+    }
+
+    // Nama diri, nama unit, dan judul/nomor peraturan (rangkaian kata berhuruf kapital)
+    // diamankan dengan penanda sementara agar tidak dipecah atau diubah mesin S-P-O-K.
+    const PROTECTED_NAME_RX = /(?:^|(?<=[\s(]))[A-Z][A-Za-z0-9.\-\/]*(?:\s+(?:(?:dan|di|ke|dari|atas|untuk|pada|bagi)\s+)?[A-Z0-9][A-Za-z0-9.\-\/]*)+/g;
+    const SENTENCE_STARTER_RX = /^(Menunjuk|Menindaklanjuti|Sehubungan|Berdasarkan|Bersama|Dalam|Pada|Untuk|Agar|Supaya|Kepada|Dengan|Sesuai|Terkait|Melalui|Setelah|Sebelum|Sejak|Karena|Apabila|Jika|Bagi|Atas|Terhadap|Mengingat|Memperhatikan|Menimbang|Demikian|Selanjutnya|Selain|Oleh|Adapun|Namun|Sedangkan|Meskipun|Walaupun|Guna|Demi|Mohon|Harap|Sebagai|Seluruh|Setiap|Para)$/;
+    function protectProperNames(text) {
+      const saved = [];
+      const masked = text.replace(PROTECTED_NAME_RX, (m, offset) => {
+        if (/^(?:Rp|IDR|USD)\b/.test(m)) return m;
+        let lead = '';
+        let span = m;
+        // Kata pembuka kalimat berhuruf kapital ("Menunjuk Nota Dinas …") bukan bagian nama.
+        if (offset === 0) {
+          const first = span.split(/\s+/)[0];
+          if (SENTENCE_STARTER_RX.test(first) || (/^Me[a-z]/.test(first) && !/^(Menteri|Medan|Mekanisme)$/.test(first))) {
+            lead = first + span.substring(first.length).match(/^\s+/)[0];
+            span = span.substring(lead.length);
+            if (!/\s/.test(span.trim())) return m;
+          }
+        }
+        const trimmed = span.replace(/[.,;:]+$/, '');
+        const tail = span.substring(trimmed.length);
+        saved.push(trimmed);
+        return `${lead}⟦${saved.length - 1}⟧${tail}`;
+      });
+      return { masked, saved };
+    }
+    function restoreProperNames(text, saved) {
+      return String(text || '').replace(/⟦(\d+)⟧/g, (m, i) => saved[Number(i)] ?? m);
+    }
+
+    // Nomina dari verba pasif: "diimplementasikannya" -> "implementasi", "dilaksanakannya" -> "pelaksanaan".
+    function nominalizePassiveVerb(passiveWord) {
+      const lower = String(passiveWord || '').toLowerCase().replace(/nya$/, '');
+      const active = convertPassiveVerbToActive(lower);
+      if (active) {
+        const hit = Object.entries(NOMINALIZATION_COLLAPSE_MAP).find(([, v]) => v === active);
+        if (hit) return hit[0];
+      }
+      const root = lower.replace(/^di/, '').replace(/(kan|i)$/, '');
+      if (/(si|asi|isasi)$/.test(root) && root.length > 5) return root;
+      return null;
+    }
+
     function applyLexicalAndAffixCleanups(clause, options = {}) {
       let s = clause;
 
@@ -2741,14 +2887,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
         return `${subj} menyampaikan informasi ini untuk menjadi maklum dan mengucapkan terima kasih atas perhatian Bapak/Ibu.`;
       }
 
-      s = s.replace(
-        /\b(ND-[0-9A-Za-z.-]+\/[A-Za-z0-9./-]+\/[0-9]{4})\s+(?:tentang|perihal|hal)\s+([^\n.,;!?]+?)(?=,\s*|\s+(?:serta|dan\s+memperhatikan|tanggal\s+\d|bersama\s+ini|kami|tim)\b|$)/gi,
-        (full, ndNum, tail) => {
-          if (/^tersebut\s+di\s*atas\b/i.test(tail.trim())) return full;
-          if (countWords(tail) > 3) return `${ndNum} perihal tersebut ${appSettings.ndRefStyle}`;
-          return full;
-        }
-      );
+      s = shortenNdReference(s);
 
       // Kaidah KBBI V, PUEBI, dan kalimat efektif (redundansi, kata tidak baku, ejaan).
       s = s.replace(/\bruang\s+di\s+mana\s+([a-zA-Z0-9\s]+?)\s+(?:digelar|dilaksanakan|diadakan)\b/gi, 'ruang tempat pelaksanaan $1');
@@ -2780,6 +2919,17 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       s = s.replace(/\b(satu|sedikit|sekali)\s+pun\b/gi, '$1');
       s = s.replace(/\b([A-Za-z]+(?:\s+(?:ini|itu))?)\s+pun\b/g, (m, w) => `${w} juga`);
 
+      // "pasca/setelah/sehubungan dengan (telah) diXnya Y" -> "setelah [nomina] Y" (tanpa mengarang pelaku).
+      s = s.replace(
+        /\b(pasca|setelah|sesudah|sejak|sebelum|selama|sehubungan\s+dengan|berkaitan\s+dengan|menyusul|dengan)\s+(?:telah\s+|sudah\s+)?(di[a-z]{3,}?(?:kan|i)?)nya\b/gi,
+        (m, prep, passVerb) => {
+          if (!isDetectedPassiveVerb(passVerb) && !PASSIVE_TO_ACTIVE_DICT[passVerb.toLowerCase()]) return m;
+          const noun = nominalizePassiveVerb(passVerb);
+          const lp = prep.toLowerCase().replace(/\s+/g, ' ');
+          const newPrep = lp === 'pasca' || lp === 'sehubungan dengan' || lp === 'berkaitan dengan' || lp === 'menyusul' ? 'setelah' : lp;
+          return `${matchCase(prep, newPrep)} ${noun || passVerb.toLowerCase()}`;
+        }
+      );
       s = s.replace(
         /\b(?:sehubungan\s+dengan|berkaitan\s+dengan|menyusul)\s+(?:telah\s+|sudah\s+)?(di[a-z]{3,}(?:kan|i))nya\s+([^,.;!?]+),/gi,
         (_, passVerb, objPhrase) => {
@@ -2858,6 +3008,16 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       s = s.replace(/\btidak\s+segera\b/gi, 'terlambat');
       s = s.replace(/\btanpa\s+menunggu\b/gi, 'sebelum');
 
+      // Pasif tanpa subjek di awal kalimat ("Perlu diperiksa dokumen sebelum ...") ->
+      // subjek pasif dikedepankan ("Dokumen perlu diperiksa sebelum ...") agar kalimat mengalir.
+      s = s.replace(
+        /^(perlu|harus|wajib|segera|akan|dapat)\s+(di[a-z]{3,})\s+(?!oleh\b|bahwa\b|untuk\b|kepada\b|pada\b|dalam\b|di\b|ke\b)([a-z][^,.;:!?]*?)(\s+(?:sebelum|setelah|sesudah|pada|di|dalam|untuk|guna|agar|supaya|sesuai|paling\s+lambat|secara|melalui|kepada|sejak|selama|dengan|oleh)\b[\s\S]*)?$/i,
+        (m, modal, verb, np, rest) => {
+          if (!isDetectedPassiveVerb(verb) || countWords(np) > 8) return m;
+          return `${capitalizeFirstLetter(np.trim())} ${modal.toLowerCase()} ${verb.toLowerCase()}${rest || ''}`;
+        }
+      );
+
       return s
         .replace(/\s+,/g, ',')
         .replace(/,\s*,+/g, ',')
@@ -2914,6 +3074,13 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
         /\b([a-zA-Z]+)\s+yang\s+(?:telah\s+|sudah\s+)?(dilakukan|dilaksanakan|disusun|dibuat)\s+oleh\s+([A-Z][A-Za-z0-9\s/-]{2,35}?)(?=\s+(?:menunjukkan|membuktikan|menghasilkan|menyimpulkan|telah|pada|di)\b|,)/g,
         (_, headNoun, _v, actor) => `${headNoun} ${actor.trim()}`
       );
+
+      // Mode pasif "aman" (default): kalimat pasif tanpa pelaku eksplisit tetap pasif.
+      // Pasif sah dalam naskah dinas bila pelaku tidak penting atau tidak diketahui; memaksakan
+      // subjek ("Kami ...") justru dapat menggeser makna. Konversi hanya bila pelaku disebut ("oleh X").
+      if (!isPassiveForceMode() && !hasExplicitPassiveAgent(clause)) {
+        return { text: clause, injectedAgent: false };
+      }
 
       const nomKeys = Object.keys(NOMINALIZATION_COLLAPSE_MAP).join('|');
       const nomOlehRx = new RegExp(
@@ -3049,7 +3216,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
             injectedAgent: injectedAgent || subRes.injectedAgent
           };
         }
-        let modalPhrase = tokens.slice(modalStart, passIdx).join(' ');
+        let modalPhrase = tokens.slice(modalStart, passIdx).join(' ').toLowerCase();
         modalPhrase = modalPhrase
           .replace(/\btidak\s+segera\b/i, 'terlambat')
           .replace(/\bbelum\b/i, 'perlu segera')
@@ -3127,6 +3294,14 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       return { text: clause, injectedAgent: false };
     }
 
+    function isPassiveForceMode() {
+      return appSettings.passiveMode === 'selalu';
+    }
+
+    function hasExplicitPassiveAgent(text) {
+      return /\boleh\s+(?!karena\b|sebab\b|itu\b|karenanya\b)\S/i.test(text || '');
+    }
+
     function splitActorFromTrailingAdverb(actorAndTail) {
       const advMarkerRx = /\s+((?:pada|di|dalam|untuk|guna|secara|sesuai|sejak|sebelum|setelah|paling\s+lambat|selama|melalui|agar|dengan)\s+[\s\S]+)$/i;
       const m = actorAndTail.match(advMarkerRx);
@@ -3144,11 +3319,27 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       const trimmedCore = core.trim();
       if (!trimmedCore) return { rewritten: rawSentence, injectedAgent: false, spok: null };
 
-      let body = trimmedCore.replace(/[.!?]+$/, '').trim();
       const chosenSubject = customSubject || appSettings.defaultSubject || 'Kami';
-      let usedInjectedAgent = false;
+      const protectedRes = protectProperNames(shortenNdReference(trimmedCore.replace(/[.!?]+$/, '').trim()));
+      const savedNames = protectedRes.saved;
+      const unmask = (t) => restoreProperNames(t, savedNames);
 
-      body = applyLexicalAndAffixCleanups(body, { subject: chosenSubject });
+      const lexicalOnly = applyLexicalAndAffixCleanups(protectedRes.masked, { subject: chosenSubject });
+      const lexicalResult = (note) => {
+        let lex = capitalizeFirstLetter(unmask(lexicalOnly)).replace(/\s+,/g, ',').replace(/\s{2,}/g, ' ').replace(/[,;:.\s]+$/, '').trim();
+        lex = deduplicateTersebutInSentence(lex);
+        return { rewritten: `${prefix}${lex}.`, injectedAgent: false, spok: null, mode: 'lexical', note };
+      };
+
+      // Gerbang keyakinan 1: kalimat tanpa induk kalimat (hanya keterangan panjang berpreposisi,
+      // mis. "Sehubungan dengan … Peraturan Menteri …") tidak dirombak otomatis.
+      const fragmentRx = /^(?:sehubungan\s+dengan|berkaitan\s+dengan|berdasarkan|terhadap|melalui|mengenai|terkait|dalam\s+rangka|untuk|bagi|atas|kepada)\b/i;
+      if (fragmentRx.test(lexicalOnly) && !lexicalOnly.includes(',')) {
+        return lexicalResult('FRAGMENT');
+      }
+
+      let body = lexicalOnly;
+      let usedInjectedAgent = false;
 
       const concessiveMatch = body.match(/^(?:walaupun|meskipun|kendatipun|sekalipun|biarpun)\s+([^,]+),\s*([\s\S]+)$/i);
       if (concessiveMatch) {
@@ -3204,13 +3395,15 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
           return capitalizeFirstLetter(res.text).replace(/[.!?]+$/, '') + '.';
         });
 
-        let joinedTwoSentences = activeSentences.join(' ');
+        let joinedTwoSentences = unmask(activeSentences.join(' '));
         joinedTwoSentences = deduplicateTersebutInSentence(joinedTwoSentences);
-        const spokFirst = extractSPOKBreakdown(activeSentences[0]);
+        const spokFirst = extractSPOKBreakdown(unmask(activeSentences[0]));
+        if (!spokFirst) return lexicalResult(countWords(trimmedCore) > 30 ? 'COMPLEX' : 'NO_PREDICATE');
         return {
           rewritten: prefix + joinedTwoSentences,
           injectedAgent: usedInjectedAgent,
-          spok: spokFirst
+          spok: spokFirst,
+          mode: 'spok'
         };
       }
 
@@ -3220,7 +3413,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       if (mainTransform.injectedAgent) usedInjectedAgent = true;
       body = mainTransform.text;
 
-      body = deduplicateTersebutInSentence(body);
+      body = deduplicateTersebutInSentence(unmask(body));
 
       body = capitalizeFirstLetter(body)
         .replace(/\s+,/g, ',')
@@ -3231,10 +3424,20 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       const finalSentence = `${prefix}${body}.`;
       const spok = extractSPOKBreakdown(body);
 
+      // Gerbang keyakinan 2: bila predikat hasil rombakan tidak dapat dipastikan, tampilkan
+      // perbaikan kata saja agar makna kalimat asli tidak berubah.
+      if (!spok) {
+        const keptPassive = !isPassiveForceMode() && body.split(/\s+/).some((t, i, arr) =>
+          isDetectedPassiveVerb(t.replace(/[^a-zA-Z]/g, '')) && (arr[i - 1] || '').toLowerCase() !== 'yang');
+        if (keptPassive && countWords(trimmedCore) <= 30) return lexicalResult('PASSIVE_KEPT');
+        return lexicalResult(countWords(trimmedCore) > 30 ? 'COMPLEX' : 'NO_PREDICATE');
+      }
+
       return {
         rewritten: finalSentence,
         injectedAgent: usedInjectedAgent,
-        spok
+        spok,
+        mode: 'spok'
       };
     }
 
@@ -3253,6 +3456,12 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       });
     }
 
+    const NON_VERB_ME_BER = new Set([
+      'menteri', 'media', 'meja', 'merek', 'metode', 'mekanisme', 'memo', 'menu', 'mesin', 'metro', 'mekanik',
+      'medis', 'mental', 'mentor', 'merdeka', 'meter', 'metadata', 'menara', 'meterai', 'medali', 'mekar',
+      'berkas', 'berita', 'beras', 'berat', 'beranda', 'berlian', 'bersih', 'berkah', 'beruang'
+    ]);
+
     function extractSPOKBreakdown(cleanSentenceBody) {
       const s = cleanSentenceBody.replace(/[.!?]+$/, '').trim();
       if (!s) return null;
@@ -3260,7 +3469,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       let ketAwal = '';
       let mainPart = s;
 
-      const leadAdvMatch = s.match(/^((?:Dalam\s+hal|Setelah|Sejak|Sebelum|Pada|Dalam|Melalui|Guna|Untuk|Menunjuk|Menindaklanjuti|Secara|Di\s+sisi\s+lain|Oleh\s+sebab\s+itu)[^,]{2,110}),\s*([\s\S]+)$/i);
+      const leadAdvMatch = s.match(/^((?:Dalam\s+hal|Setelah|Sejak|Sebelum|Pada|Dalam|Melalui|Guna|Untuk|Menunjuk|Menindaklanjuti|Secara|Di\s+sisi\s+lain|Oleh\s+sebab\s+itu|Oleh\s+karena\s+itu|Agar|Supaya|Karena|Sebab|Paling\s+lambat|Selain\s+itu|Lebih\s+lanjut|Sehubungan\s+dengan|Berdasarkan|Meskipun|Walaupun|Sesuai)[^,]{2,260}),\s*([\s\S]+)$/i);
       if (leadAdvMatch) {
         ketAwal = leadAdvMatch[1].trim();
         mainPart = leadAdvMatch[2].trim();
@@ -3272,8 +3481,13 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       const modals = new Set(['telah', 'sudah', 'akan', 'dapat', 'perlu', 'harus', 'wajib', 'sedang', 'masih', 'tetap', 'segera', 'terlambat']);
 
       for (let i = 0; i < words.length; i++) {
-        const w = words[i].toLowerCase().replace(/[^a-z-]/g, '');
-        const isActiveVerb = /^(me[a-z]{3,}|ber[a-z]{3,}|merupakan|menjadi|ialah|adalah|hadir|tumbuh|naik|turun)$/.test(w) && !NON_PASSIVE_DI_WHITELIST.has(w);
+        const rawW = words[i].replace(/^[^A-Za-z]+|[^A-Za-z-]+$/g, '');
+        const w = rawW.toLowerCase();
+        // Kata berhuruf kapital di tengah kalimat (nama diri: "Menteri", "Medan") bukan predikat.
+        if (i > 0 && /^[A-Z]/.test(rawW)) continue;
+        if (/⟦/.test(words[i])) continue;
+        const isActiveVerb = /^(me[a-z]{3,}|ber[a-z]{3,}|merupakan|menjadi|ialah|adalah|hadir|tumbuh|naik|turun)$/.test(w) &&
+          !NON_PASSIVE_DI_WHITELIST.has(w) && !NON_VERB_ME_BER.has(w);
         if (isActiveVerb) {
           predStart = i;
           while (predStart > 0 && modals.has(words[predStart - 1].toLowerCase().replace(/[^a-z]/g, ''))) {
@@ -3284,14 +3498,8 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
         }
       }
 
-      if (predStart <= 0) {
-        return {
-          S: words.slice(0, Math.min(3, words.length)).join(' '),
-          P: words.slice(Math.min(3, words.length), Math.min(5, words.length)).join(' ') || '—',
-          O: words.slice(5, 9).join(' ') || '—',
-          K: ketAwal || '—'
-        };
-      }
+      // Predikat/subjek tidak dapat dipastikan: jangan tampilkan pembagian S-P-O-K palsu.
+      if (predStart <= 0) return null;
 
       const subjStr = words.slice(0, predStart).join(' ');
       const predStr = words.slice(predStart, predEnd).join(' ');
@@ -3421,6 +3629,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
           const rx = new RegExp(`\\b${escapeRegExp(rule.bad)}\\b`, 'gi');
           let m;
           while ((m = rx.exec(text)) !== null) {
+            if (coveredNya.some(sp => m.index < sp[1] && m.index + m[0].length > sp[0])) continue;
             coveredNya.push([m.index, m.index + m[0].length]);
             addTokenFinding({
               category: 'IMBUHAN',
@@ -3516,6 +3725,14 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
           if (isHeaderOrMetadataLine(fullLine)) continue;
 
           if (isDetectedPassiveVerb(candidate)) {
+            if (!isPassiveForceMode()) {
+              // Mode aman: tandai pasif hanya bila pelaku disebut ("oleh X") atau pola
+              // impersonal pelapor ("disampaikan bahwa"), sehingga dapat diaktifkan tanpa mengubah makna.
+              const sentEndRel = text.slice(wMatch.index).search(/[.!?\n]/);
+              const restOfSentence = text.slice(wMatch.index + candidate.length, sentEndRel === -1 ? text.length : wMatch.index + sentEndRel);
+              const isImpersonalReport = /^(disampaikan|dilaporkan|diinformasikan|diberitahukan|ditegaskan|dijelaskan)$/i.test(candidate) && /^\s+bahwa\b/i.test(restOfSentence);
+              if (!isImpersonalReport && !hasExplicitPassiveAgent(restOfSentence)) continue;
+            }
             addTokenFinding({
               category: 'STRUKTUR_AKTIF',
               badgeLabel: 'Aturan #8 • Kalimat Pasif',
@@ -3523,7 +3740,12 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
               hlClass: 'hl-structure',
               start: wMatch.index,
               end: wMatch.index + candidate.length,
-              excerpt: candidate
+              excerpt: candidate,
+              fix: convertPassiveVerbToActive(candidate) || candidate,
+              refLabel: 'Kalimat Efektif',
+              reason: isPassiveForceMode()
+                ? 'Mode "selalu aktif" di Pengaturan: verba pasif diusulkan menjadi aktif (meN-).'
+                : 'Pelaku sudah disebut dalam kalimat, sehingga bentuk aktif lebih lugas tanpa mengubah makna. Kalimat pasif tanpa pelaku tetap dibiarkan pasif.'
             });
           }
         }
@@ -3773,7 +3995,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
           const activeSubject = workspaceState.sentenceSubjectOverrides[sentSignature] || appSettings.defaultSubject || 'Kami';
 
           const built = isHeader
-            ? { rewritten: applyLexicalAndAffixCleanups(trimmedSent, { subject: activeSubject }), injectedAgent: false, spok: null }
+            ? { rewritten: applyLexicalAndAffixCleanups(trimmedSent, { subject: activeSubject }), injectedAgent: false, spok: null, mode: 'lexical', note: null }
             : buildUnifiedActiveSentence(trimmedSent, activeSubject);
 
           const categoriesSet = new Set(sentTokens.map(t => t.category));
@@ -3783,7 +4005,9 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
           sentTokens.forEach(tf => { tf.cardId = cardId; });
 
           const finalProposal = workspaceState.sentenceCustomEdits[sentSignature] || built.rewritten;
-          const finalSpok = extractSPOKBreakdown(extractLeadingListPrefix(finalProposal).core) || built.spok;
+          const finalSpok = built.mode === 'spok'
+            ? (extractSPOKBreakdown(extractLeadingListPrefix(finalProposal).core) || built.spok)
+            : null;
 
           unifiedCards.push({
             cardId,
@@ -3794,6 +4018,8 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
             originalText: trimmedSent,
             proposedText: finalProposal,
             injectedAgent: built.injectedAgent,
+            proposalMode: built.mode || 'spok',
+            proposalNote: built.note || null,
             chosenSubject: activeSubject,
             spok: finalSpok,
             categories: Array.from(categoriesSet),
@@ -4017,7 +4243,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
     function renderHighlightedPreview(text, findings) {
       const container = document.getElementById('highlighted-preview');
       if (!text.trim()) {
-        container.innerHTML = `<span class="text-slate-400 italic">Unggah dokumen .docx atau klik "Muat Contoh Naskah Uji Lengkap" untuk melihat perombakan kalimat aktif utuh (S-P-O-K)...</span>`;
+        container.innerHTML = `<span class="text-slate-400 italic">Unggah dokumen .docx atau klik "Muat Contoh Naskah Uji Lengkap" untuk melihat usulan kalimat efektif utuh (S-P-O-K)...</span>`;
         return;
       }
 
@@ -4045,7 +4271,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
         if (f.start > cursor) html += escapeHtml(text.substring(cursor, f.start));
         const rawSlice = text.substring(f.start, f.end);
         const targetCard = f.cardId || '';
-        html += `<mark class="hl-mark ${f.hlClass}" onclick="focusFindingCard('${targetCard}')" title="${escapeHtml(f.badgeLabel + ' — Klik untuk lihat Usulan Kalimat Aktif Utuh')}">${escapeHtml(rawSlice)}</mark>`;
+        html += `<mark class="hl-mark ${f.hlClass}" onclick="focusFindingCard('${targetCard}')" title="${escapeHtml(f.badgeLabel + ' — Klik untuk lihat Usulan Kalimat Efektif')}">${escapeHtml(rawSlice)}</mark>`;
         cursor = f.end;
       });
       if (cursor < text.length) html += escapeHtml(text.substring(cursor));
@@ -4218,13 +4444,14 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
                   <svg class="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                   </svg>
-                  <span>Usulan Kalimat Aktif Utuh (S-P-O-K):</span>
+                  <span>${card.proposalMode === 'lexical' ? 'Usulan Perbaikan Kata (susunan kalimat asli dipertahankan):' : 'Usulan Kalimat Efektif Utuh (S-P-O-K):'}</span>
                 </div>
                 <span class="text-[10px] text-amber-800">Dapat diedit langsung</span>
               </div>
 
               <textarea id="prop-input-${card.cardId}" rows="3" oninput="handleProposalManualEdit('${encodedSig}', this.value)" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 leading-relaxed focus:border-slate-800 focus:outline-none">${escapeHtml(card.proposedText)}</textarea>
 
+              ${renderProposalNote(card.proposalNote)}
               ${subjectChipsHtml}
               ${spokHtml}
 
@@ -4233,7 +4460,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
                   <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                   </svg>
-                  <span>Terapkan Kalimat Aktif</span>
+                  <span>${card.proposalMode === 'lexical' ? 'Terapkan Usulan' : 'Terapkan Kalimat Efektif'}</span>
                 </button>
 
                 <button type="button" onclick="polishSentenceViaGemini('${card.cardId}')" ${isAiLoading ? 'disabled' : ''} class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-400 bg-white hover:bg-amber-100/70 text-amber-950 text-[11px] font-semibold transition disabled:opacity-50">
@@ -4244,6 +4471,21 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
           </div>
         `;
       }).join('');
+    }
+
+    function renderProposalNote(note) {
+      if (!note) return '';
+      const text = {
+        FRAGMENT: 'Kalimat ini belum memiliki induk kalimat (subjek + predikat); isinya hanya keterangan panjang yang diawali preposisi. Perombakan otomatis berisiko mengubah makna, jadi usulan di atas hanya memperbaiki kata. Lengkapi dengan pola: "Sehubungan dengan …, [Subjek] [verba me-] [objek]." atau gunakan Poles Konteks via AI.',
+        COMPLEX: 'Struktur kalimat terlalu panjang/kompleks untuk dirombak otomatis tanpa risiko mengubah makna. Usulan di atas hanya memperbaiki kata; pecah kalimat secara manual atau gunakan Poles Konteks via AI.',
+        NO_PREDICATE: 'Predikat kalimat tidak dapat dipastikan, sehingga susunan kalimat asli dipertahankan dan hanya kata yang diperbaiki.',
+        PASSIVE_KEPT: 'Kalimat pasif dipertahankan karena pelakunya tidak disebut. Mengubahnya menjadi aktif berarti menambah subjek yang tidak ada di naskah asli dan berisiko menggeser makna. Usulan di atas hanya memadatkan kata agar kalimat efektif dan tidak redundan.'
+      }[note];
+      if (!text) return '';
+      if (note === 'PASSIVE_KEPT') {
+        return `<div class="mt-2 p-2 rounded-lg bg-white border border-sky-300 text-[11px] text-sky-950 leading-snug">ℹ️ ${escapeHtml(text)}</div>`;
+      }
+      return `<div class="mt-2 p-2 rounded-lg bg-white border border-amber-300 text-[11px] text-amber-950 leading-snug">⚠️ ${escapeHtml(text)}</div>`;
     }
 
     function renderReasonList(tokens) {
@@ -4329,15 +4571,15 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       } else if (score >= 88 && actionableCardsCount === 0) {
         pill.textContent = 'Siap Dinaikkan';
         pill.className = 'px-2 py-0.5 text-[11px] font-medium rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200';
-        subtitle.textContent = 'Seluruh kalimat sudah berbentuk aktif S-P-O-K dan bebas pantangan pimpinan.';
+        subtitle.textContent = 'Seluruh kalimat sudah efektif, mengalir, tidak redundan, dan bebas pantangan pimpinan.';
       } else if (score >= 55) {
         pill.textContent = 'Perlu Restrukturisasi';
         pill.className = 'px-2 py-0.5 text-[11px] font-medium rounded-full bg-amber-50 text-amber-900 border border-amber-200';
-        subtitle.textContent = `${actionableCardsCount} kalimat siap dirombak menjadi kalimat aktif utuh (S-P-O-K).`;
+        subtitle.textContent = `${actionableCardsCount} kalimat siap diperbaiki menjadi kalimat efektif utuh (S-P-O-K).`;
       } else {
         pill.textContent = 'Rawan Dicoret Pimpinan';
         pill.className = 'px-2 py-0.5 text-[11px] font-medium rounded-full bg-red-50 text-red-900 border border-red-200';
-        subtitle.textContent = `${actionableCardsCount} kalimat memuat ${findings.length} pemicu aturan. Terapkan perombakan kalimat aktif di kanan.`;
+        subtitle.textContent = `${actionableCardsCount} kalimat memuat ${findings.length} pemicu aturan. Terapkan usulan kalimat efektif di kanan.`;
       }
     }
 
@@ -4355,7 +4597,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       if (currentMode === 'paparan') {
         applySentenceFixAcrossSlides(card.originalText, replacementSentence);
         delete workspaceState.sentenceCustomEdits[card.signature];
-        showToast(`Kalimat #${card.sentNum} pada slide berhasil diubah menjadi kalimat aktif utuh.`);
+        showToast(`Kalimat #${card.sentNum} pada slide berhasil diubah menjadi kalimat efektif utuh.`);
         return;
       }
 
@@ -4374,7 +4616,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
 
       delete workspaceState.sentenceCustomEdits[card.signature];
       runVerification();
-      showToast(`Kalimat #${card.sentNum} berhasil diganti dengan Kalimat Aktif S-P-O-K.`);
+      showToast(`Kalimat #${card.sentNum} berhasil diganti dengan kalimat efektif usulan.`);
     }
 
     function applySentenceFixAcrossSlides(origSentence, newSentence) {
@@ -4424,7 +4666,7 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
         workspaceState.sentenceCustomEdits = {};
         renderSlideCards();
         runVerification();
-        showToast('Seluruh poin slide & warna telah direstrukturisasi menjadi kalimat aktif ringkas.');
+        showToast('Seluruh poin slide & warna telah direstrukturisasi menjadi kalimat efektif ringkas.');
         return;
       }
 
@@ -4454,50 +4696,75 @@ Hal  : Laporan Evaluasi dan Usulan Pengawasan Sektor Perdagangan Digital Tahun 2
       workspaceState.sentenceCustomEdits = {};
       ta.value = text;
       runVerification();
-      showToast(`${applied} kalimat berhasil dirombak menjadi Kalimat Aktif Utuh (S-P-O-K).`);
+      showToast(`${applied} kalimat berhasil diperbaiki menjadi kalimat efektif utuh (S-P-O-K).`);
     }
 
     async function polishSentenceViaGemini(cardId) {
       const card = currentSentenceCards.find(c => c.cardId === cardId);
       if (!card) return;
 
+      // Tanpa kunci di Pengaturan, permintaan tetap dicoba dengan kunci kosong: lingkungan seperti
+      // Gemini Canvas menyuntikkan kunci secara otomatis. Di hosting biasa permintaan ini akan ditolak.
+      const apiKey = (appSettings.geminiApiKey || '').trim();
+
       workspaceState.aiLoadingCardId = cardId;
       renderFindingsList(currentSentenceCards);
 
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-      const systemPrompt = `Anda adalah Editor Ahli Tata Naskah Dinas Eksekutif Indonesia. Tugas Anda merombak kalimat masukan menjadi SATU atau DUA kalimat aktif utuh berstruktur Subjek + Predikat Aktif (meN-) + Objek + Keterangan (S-P-O-K) yang ringkas, lugas, dan formal.
-WAJIB PATUHI ATURAN MUTLAK BERIKUT:
-1. DILARANG menggunakan kata kerja pasif berawalan "di-" (ubah ke bentuk aktif "meN-" dengan Subjek "${card.chosenSubject}" bila kalimat asli tidak menyebut pelaku).
-2. DILARANG menggunakan imbuhan "-nya" (kecuali kata dasar murni seperti hanya/tanya/nyata).
-3. DILARANG menggunakan partikel "-pun" atau "pun" (seperti adapun, maupun, walaupun, pun).
-4. DILARANG menggunakan kata "serta", kata tanya (apabila, bagaimana, apa, apakah), tanda tanya (?), kata negasi (tidak, belum, bukan, jangan, dilarang, tanpa), dan konjungsi pertentangan (sedangkan, tetapi, namun, melainkan).
-5. Bila merujuk ND sebelumnya, ringkas menjadi "[Nomor ND] perihal tersebut ${appSettings.ndRefStyle}".
-6. Pertahankan penomoran awal baris (seperti "1. " atau "- ") jika ada. Balas HANYA dengan teks kalimat hasil perbaikan tanpa tanda kutip atau penjelasan tambahan.`;
+      const modelId = (appSettings.geminiModel || DEFAULT_SETTINGS.geminiModel).trim();
+      const proxyUrl = (appSettings.aiProxyUrl || MATAHARI_AI_PROXY_URL || '').trim();
+      // Urutan: kunci pribadi -> proxy Matahari AI (kunci tersimpan di Worker) -> kunci kosong (Gemini Canvas).
+      const route = apiKey ? 'key' : (proxyUrl ? 'proxy' : 'canvas');
+      const apiUrl = route === 'proxy'
+        ? proxyUrl
+        : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent${route === 'canvas' ? '?key=' : ''}`;
+      const passiveRule = isPassiveForceMode()
+        ? `Ubah verba pasif "di-" menjadi aktif "meN-"; bila pelaku tidak disebut, gunakan subjek "${card.chosenSubject}".`
+        : `Kalimat pasif BOLEH dipertahankan bila pelakunya tidak disebut atau tidak penting. Ubah ke aktif hanya bila pelaku disebut (mis. "oleh petugas") dan maknanya tetap sama. Jangan menambahkan subjek baru yang tidak ada di kalimat asli.`;
+      const systemPrompt = `Anda adalah penyunting naskah dinas pemerintah Indonesia. Tujuan utama: menjadikan kalimat EFEKTIF, MENGALIR, dan TIDAK REDUNDAN, dengan makna yang sama persis seperti kalimat asli.
+Pedoman, berurutan dari yang terpenting:
+1. Pertahankan makna, fakta, angka, tanggal, nomor surat, nama orang, nama jabatan, nama unit, dan nama peraturan apa adanya. Jangan menambah atau menghilangkan informasi.
+2. Buang kata yang mubazir atau bersinonim ganda (mis. "agar supaya", "adalah merupakan", "dalam rangka untuk", "melakukan pemeriksaan" menjadi "memeriksa", "dilakukan pemeriksaan terhadap" menjadi "diperiksa").
+3. Gunakan ejaan sesuai PUEBI dan kata baku sesuai KBBI.
+4. ${passiveRule}
+5. Bila tidak merusak makna, hindari akhiran "-nya", partikel "pun", kata "serta", kata tanya, kata negasi, dan konjungsi pertentangan. Bila menghindarinya justru membuat kalimat janggal atau mengubah makna, pertahankan.
+6. Bila merujuk ND sebelumnya, ringkas menjadi "[Nomor ND] perihal tersebut ${appSettings.ndRefStyle}".
+7. Hasil boleh satu atau dua kalimat. Pertahankan penomoran awal baris (mis. "1. " atau "- ") bila ada.
+Balas HANYA dengan kalimat hasil perbaikan, tanpa tanda kutip dan tanpa penjelasan.`;
 
       const payload = {
-        contents: [{ parts: [{ text: `Rombak kalimat naskah dinas berikut menjadi kalimat aktif S-P-O-K utuh:\n${card.originalText}` }] }],
+        contents: [{ role: 'user', parts: [{ text: `Perbaiki kalimat naskah dinas berikut:\n${card.originalText}` }] }],
         systemInstruction: { parts: [{ text: systemPrompt }] }
       };
+      if (route === 'proxy') payload.model = modelId;
 
       let aiResult = null;
+      let failReason = '';
       let delay = 800;
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
           const resp = await fetch(apiUrl, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: apiKey ? { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey } : { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
           if (resp.ok) {
             const data = await resp.json();
-            const cand = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (cand && cand.trim()) {
-              aiResult = cand.trim().replace(/^["']|["']$/g, '');
+            const cand = (data?.candidates?.[0]?.content?.parts || []).map(pt => pt.text || '').join('').trim();
+            if (cand) {
+              aiResult = cand.replace(/^["'“]|["'”]$/g, '').trim();
               break;
             }
+            failReason = 'jawaban AI kosong';
+          } else {
+            let msg = '';
+            try { msg = (await resp.json())?.error?.message || ''; } catch (e) {}
+            failReason = `HTTP ${resp.status}${msg ? ': ' + msg : ''}`;
+            // Kunci salah, akses ditolak, atau model tidak ada: percobaan ulang tidak membantu.
+            if ([400, 401, 403, 404].includes(resp.status)) break;
           }
-        } catch (err) {}
+        } catch (err) {
+          failReason = 'koneksi gagal';
+        }
         await new Promise(r => setTimeout(r, delay));
         delay *= 2;
       }
@@ -4508,10 +4775,12 @@ WAJIB PATUHI ATURAN MUTLAK BERIKUT:
         runVerification();
         showToast('Kalimat berhasil dipoles secara kontekstual oleh Matahari AI.');
       } else {
-        const polishedLocal = buildUnifiedActiveSentence(card.originalText, card.chosenSubject).rewritten;
-        workspaceState.sentenceCustomEdits[card.signature] = polishedLocal;
-        runVerification();
-        showToast('Menggunakan hasil optimasi Mesin Sintaksis S-P-O-K Lokal (mode offline).');
+        renderFindingsList(currentSentenceCards);
+        showToast(route === 'key'
+          ? `Poles AI gagal (${failReason || 'tidak diketahui'}). Usulan lokal tetap ditampilkan; periksa kunci API dan nama model di Pengaturan.`
+          : route === 'proxy'
+            ? `Poles AI melalui proxy gagal (${failReason || 'tidak diketahui'}). Usulan lokal tetap ditampilkan.`
+            : 'Poles AI belum tersedia di lokasi ini. Isi kunci API Gemini di Pengaturan; usulan lokal tetap ditampilkan.');
       }
     }
 
@@ -4968,6 +5237,14 @@ WAJIB PATUHI ATURAN MUTLAK BERIKUT:
       document.getElementById('set-max-tersebut').value = appSettings.maxTersebutPerPara;
       document.getElementById('set-allow-diatas').checked = !!appSettings.allowDiatas;
       document.getElementById('set-strict-nya').checked = !!appSettings.strictNya;
+      document.getElementById('set-gemini-key').value = appSettings.geminiApiKey || '';
+      document.getElementById('set-gemini-key').type = 'password';
+      document.getElementById('set-gemini-show').checked = false;
+      document.getElementById('set-gemini-model').value = appSettings.geminiModel || DEFAULT_SETTINGS.geminiModel;
+      document.getElementById('set-ai-proxy').value = appSettings.aiProxyUrl || '';
+      document.querySelectorAll('input[name="passiveMode"]').forEach(r => {
+        r.checked = (r.value === (appSettings.passiveMode || 'aman'));
+      });
 
       document.querySelectorAll('input[name="ndRefStyle"]').forEach(r => {
         r.checked = (r.value === appSettings.ndRefStyle);
@@ -5026,6 +5303,11 @@ WAJIB PATUHI ATURAN MUTLAK BERIKUT:
       appSettings.ndRefStyle = selectedStyle ? selectedStyle.value : 'di atas';
       appSettings.allowDiatas = document.getElementById('set-allow-diatas').checked;
       appSettings.strictNya = document.getElementById('set-strict-nya').checked;
+      const selectedPassive = document.querySelector('input[name="passiveMode"]:checked');
+      appSettings.passiveMode = selectedPassive ? selectedPassive.value : 'aman';
+      appSettings.geminiApiKey = document.getElementById('set-gemini-key').value.trim();
+      appSettings.aiProxyUrl = document.getElementById('set-ai-proxy').value.trim();
+      appSettings.geminiModel = (document.getElementById('set-gemini-model').value.trim() || DEFAULT_SETTINGS.geminiModel).replace(/^models\//, '');
       appSettings.maxWordsND = Math.max(12, parseInt(document.getElementById('set-max-words-nd').value, 10) || 24);
       appSettings.maxWordsSlide = Math.max(6, parseInt(document.getElementById('set-max-words-slide').value, 10) || 16);
       appSettings.maxBoldPct = Math.max(5, parseInt(document.getElementById('set-max-bold-pct').value, 10) || 15);
@@ -5039,7 +5321,9 @@ WAJIB PATUHI ATURAN MUTLAK BERIKUT:
     }
 
     function resetDefaultSettings() {
+      const keptApiKey = appSettings.geminiApiKey || '';
       appSettings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+      appSettings.geminiApiKey = keptApiKey; // kunci API pribadi tidak ikut direset
       persistSettings();
       openSettingsModal();
       if (currentMode === 'paparan') renderSlideCards();

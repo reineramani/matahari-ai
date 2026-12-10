@@ -15,7 +15,7 @@ sehingga tidak pernah tampil di `index.html`, di GitHub Pages, atau di riwayat g
    - (opsional) `ALLOWED_ORIGINS`, tipe **Text**. Default `https://reineramani.github.io`.
      Tambahkan `,null` bila halaman juga dibuka langsung dari berkas lokal (`file://`).
 5. Salin URL Worker (mis. `https://matahari-ai-gemini.<akun>.workers.dev`) dan isikan ke
-   konstanta `MATAHARI_AI_PROXY_URL` di `index.html`.
+   konstanta `MATAHARI_AI_PROXY_URL` di `index.html` (saat ini `https://matahari-ai-gemini.reinerpras.workers.dev`).
 
 ## Pasang lewat CLI (alternatif)
 
